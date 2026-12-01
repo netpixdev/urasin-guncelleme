@@ -1,8 +1,8 @@
 {
  "urun": "URASiN",
- "surum": "1.0.1",
+ "surum": "1.0.2",
  "tarih": "2026-12-01",
- "notlar": "İlk yayın.",
+ "notlar": "Kurulum kolaylaştı: URASiN'i takınca açılan 'URASiN Başla' sayfası, telefonla okutulacak kurulum kodunu gösteriyor. Bilgisayardan kurulum araçları 'Yardımcı Araçlar' klasörüne taşındı.",
  "dosyalar": [
   {
    "yol": "boot.py",
@@ -16,8 +16,8 @@
   },
   {
    "yol": "lib/urasin_app.mpy",
-   "sha256": "6a2866dfd79f4da980ff0cf0c8550f4de39f824796ad9c9b8e6c631a4f010f27",
-   "boyut": 17273
+   "sha256": "9438d7b8e3f0ad0558c29f4fac6b295a13e7cd22965ca21bcaef9323847928dd",
+   "boyut": 17412
   },
   {
    "yol": "lib/urasin_core.mpy",
@@ -40,17 +40,22 @@
    "boyut": 15547
   },
   {
+   "yol": "URASiN Başla.html",
+   "sha256": "388b900781fc88f88124744bb9d0aff4034eea519ef998afc08102fd72dfb009",
+   "boyut": 12438
+  },
+  {
    "yol": "URASiN Görüntü.html",
    "sha256": "d0198a250dcaaf214452fe8924ad7eb69688a7285882d2428125851b6981e297",
    "boyut": 10350
   },
   {
-   "yol": "URASIN Kurulum.html",
+   "yol": "Yardımcı Araçlar/URASIN Kurulum.html",
    "sha256": "6790b2231d78afed75c02c1126862a4f92ae303af7fc22854c3179a42595f9c8",
    "boyut": 18988
   },
   {
-   "yol": "URASIN Kurulum.exe",
+   "yol": "Yardımcı Araçlar/URASIN Kurulum.exe",
    "sha256": "a6cd2e81425f13217f867070a61f68144007ed62f036d626bbcb2630a9842f39",
    "boyut": 13824
   },
@@ -66,7 +71,9 @@
   "urasin_app.py",
   "urasin_core.mpy",
   "urasin_update.mpy",
-  "urasin_app.mpy"
+  "urasin_app.mpy",
+  "URASIN Kurulum.html",
+  "URASIN Kurulum.exe"
  ],
  "adres": "https://raw.githubusercontent.com/netpixdev/urasin-guncelleme/main/"
 }
