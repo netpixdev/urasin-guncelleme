@@ -13,22 +13,24 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--soft);color:var(--text)}
 main{max-width:920px;margin:0 auto;padding:36px 22px 50px}
-.hero{position:relative;overflow:hidden;border-radius:24px;padding:34px 34px 30px;margin-bottom:22px;color:#f3ede4;display:flex;align-items:center;gap:24px;
-  background:radial-gradient(420px 300px at 82% 40%,#ffb22438,transparent 65%),radial-gradient(260px 200px at 0% 100%,#ffb2241c,transparent 70%),linear-gradient(160deg,#1d1a16,#0c0b09 72%);box-shadow:0 16px 50px #2b1d0026}
-.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(135deg,#ffffff06 0 2px,transparent 2px 11px)}
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:26px 26px 28px 30px;margin-bottom:22px;color:#f6ebe0;display:flex;align-items:center;gap:10px;
+  background:radial-gradient(380px 260px at 78% 55%,#6a300f80,transparent 70%),radial-gradient(300px 160px at 18% 20%,#4a240c90,transparent 75%),linear-gradient(180deg,#22150c,#130c07);box-shadow:0 16px 50px #2b1d0030}
 .hero>div{position:relative;z-index:1;flex:1;min-width:0}
-.hero .dev{position:relative;z-index:1;flex:none;width:150px}.hero .dev svg{width:100%;height:auto;display:block}
-.tagline{font-family:var(--head);font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#b9ad9c;margin-top:10px}.tagline i{font-style:normal;color:var(--acc)}
-.hero .lead{color:#d8cfc2;margin:16px 0 0;max-width:460px}
-@media (max-width:620px){.hero .dev{width:96px}.hero{padding:26px 22px}}
-.logo{font-family:var(--head);font-weight:700;font-size:30px;letter-spacing:5px;display:flex;align-items:center;gap:12px}
-.logo b{width:42px;height:42px;border-radius:11px;background:var(--acc);color:var(--ink);display:grid;place-items:center;font-size:23px;letter-spacing:0;box-shadow:inset 0 -4px 0 #c98a12}
+.brandlogo{display:block;width:340px;max-width:100%;margin:-6px 0 0 -18px;mix-blend-mode:lighten;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent),linear-gradient(transparent,#000 16%,#000 84%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent),linear-gradient(transparent,#000 16%,#000 84%,transparent);mask-composite:intersect}
+.hero .dev{position:relative;z-index:1;flex:none;width:340px;max-width:44%;margin:-10px -16px -18px 0;mix-blend-mode:lighten;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(transparent,#000 8%,#000 66%,transparent 97%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(transparent,#000 8%,#000 66%,transparent 97%);mask-composite:intersect}
+.tagline{font-family:var(--head);font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#c9b6a2;margin-top:4px}.tagline i{font-style:normal;color:#ff9a2a}
+.hero .lead{color:#dccbbb;margin:14px 0 0;max-width:440px}
+@media (max-width:620px){.hero{flex-direction:column;align-items:flex-start}.hero .dev{max-width:100%;width:100%;margin:0}}
 .lead{color:var(--muted);font-size:17px;margin:10px 0 26px;line-height:1.5}
 .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;margin-bottom:18px;box-shadow:0 6px 24px #0000000a}
 h2{font-family:var(--head);font-size:15px;letter-spacing:2px;text-transform:uppercase;margin:0 0 18px;color:#9a6a00}
 .setup{display:flex;gap:30px;align-items:center;flex-wrap:wrap}
 .qr{width:260px;height:260px;flex:none;border-radius:18px;padding:10px;background:#fff;box-shadow:0 0 0 1px var(--line),0 8px 22px #2b1d0014;position:relative}
-.qr::before,.qr::after{content:"";position:absolute;width:30px;height:30px;border:4px solid var(--acc)}
+.qr::before,.qr::after{content:"";position:absolute;width:30px;height:30px;border:4px solid #ff8a1a}
 .qr::before{left:-8px;top:-8px;border-right:0;border-bottom:0;border-radius:14px 0 0 0}.qr::after{right:-8px;bottom:-8px;border-left:0;border-top:0;border-radius:0 0 14px 0}
 .qr svg{width:100%;height:100%}
 ol{margin:0;padding-left:24px;font-size:18px;line-height:1.65;flex:1;min-width:280px}
@@ -47,11 +49,11 @@ a.btn{display:inline-block;margin-top:6px;background:var(--acc);color:var(--ink)
 <main>
   <header class="hero">
     <div>
-      <div class="logo"><b>U</b>URASiN</div>
+      <img class="brandlogo" src="URASIN/logo.webp" alt="URASiN · Plug · Play · Control">
       <div class="tagline">Makro <i>·</i> Uzaktan kontrol <i>·</i> Ekran</div>
       <p class="lead">Hoş geldin! URASiN'i telefonunla bir dakikada kurarsın. Bilgisayara hiçbir şey kurman gerekmez.</p>
     </div>
-    <div class="dev" id="device"></div>
+    <img class="dev" src="URASIN/urun.webp" alt="URASiN cihazı">
   </header>
 
   <section class="card" id="setupCard">
@@ -218,10 +220,15 @@ const QR = (() => {
       pupils += rr(ex + q + 2, ey + q + 2, 3, 3, 0.95);
     });
     let logo = '';
-    if (z) {
+    if (z) {     // ortada URASiN imleci (marka simgesi)
       const s = 2 * z.h + 1 - 1.2, x0 = z.c - z.h + q + 0.6, y0 = x0;
-      logo = '<path d="' + rr(x0, y0, s, s, 1.9) + '" fill="#ffb224"/><path d="' + rr(x0, y0 + s - 0.8, s, 0.8, 0.4) + '" fill="#c98a12" opacity=".55"/>' +
-        '<text x="' + (x0 + s / 2) + '" y="' + (y0 + s / 2 + 0.15) + '" text-anchor="middle" dominant-baseline="central" font-family="Bahnschrift,Segoe UI,Arial,sans-serif" font-weight="700" font-size="' + (s * 0.66) + '" fill="#1c1403">U</text>';
+      const P = (u, v) => (x0 + u * s).toFixed(2) + ',' + (y0 + v * s).toFixed(2);
+      const arrow = 'M' + [[.36, .27], [.36, .84], [.485, .72], [.585, .91], [.685, .86], [.59, .67], [.775, .665]].map(([u, v]) => P(u, v)).join('L') + 'Z';
+      const sp = [[[.42, .09], [.42, .18]], [[.20, .12], [.28, .20]], [[.10, .30], [.21, .30]]].map(([a, b]) => 'M' + P(a[0], a[1]) + 'L' + P(b[0], b[1])).join('');
+      logo = '<defs><linearGradient id="qrCur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc23a"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient></defs>' +
+        '<path d="' + rr(x0, y0, s, s, 1.9) + '" fill="#22150c"/>' +
+        '<path d="' + sp + '" stroke="#ffb224" stroke-width=".5" stroke-linecap="round" fill="none"/>' +
+        '<path d="' + arrow + '" fill="url(#qrCur)" stroke="#fff0e2" stroke-width=".42" stroke-linejoin="round"/>';
     }
     const w = n + 2 * q;
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + w + '"><rect width="100%" height="100%" fill="#fff"/>' +
@@ -230,36 +237,8 @@ const QR = (() => {
   return {encode, art};
 })();
 
-const DEVICE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 230" aria-label="URASiN cihazı">
-  <defs>
-    <linearGradient id="dvBody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a342e"/><stop offset=".18" stop-color="#2a2521"/><stop offset=".7" stop-color="#191613"/><stop offset="1" stop-color="#0f0d0b"/></linearGradient>
-    <linearGradient id="dvFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25211d"/><stop offset="1" stop-color="#14120f"/></linearGradient>
-    <linearGradient id="dvMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e8a84"/><stop offset=".35" stop-color="#e9e6e1"/><stop offset=".6" stop-color="#b9b5ae"/><stop offset="1" stop-color="#6d6964"/></linearGradient>
-    <radialGradient id="dvGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb224" stop-opacity=".55"/><stop offset="1" stop-color="#ffb224" stop-opacity="0"/></radialGradient>
-    <radialGradient id="dvShadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-    <linearGradient id="dvBadge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc552"/><stop offset="1" stop-color="#f0a010"/></linearGradient>
-  </defs>
-  <ellipse cx="70" cy="218" rx="46" ry="7" fill="url(#dvShadow)"/>
-  <g transform="rotate(-9 70 120)">
-    <rect x="52" y="10" width="36" height="34" rx="3" fill="url(#dvMetal)"/>
-    <rect x="58" y="18" width="8" height="5" rx="1" fill="#3b3833"/><rect x="74" y="18" width="8" height="5" rx="1" fill="#3b3833"/>
-    <rect x="48" y="38" width="44" height="12" rx="3" fill="#1d1a17"/>
-    <rect x="30" y="44" width="80" height="166" rx="22" fill="url(#dvBody)" stroke="#47403a" stroke-width="1.2"/>
-    <rect x="38" y="54" width="64" height="146" rx="16" fill="url(#dvFace)"/>
-    <path d="M36 70 Q36 50 52 48" stroke="#fff" stroke-opacity=".22" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <rect x="50" y="74" width="40" height="40" rx="10" fill="url(#dvBadge)"/>
-    <rect x="50" y="108" width="40" height="6" rx="3" fill="#c98a12" opacity=".7"/>
-    <text x="70" y="96" text-anchor="middle" dominant-baseline="central" font-family="Bahnschrift,Segoe UI,Arial,sans-serif" font-weight="700" font-size="27" fill="#1c1403">U</text>
-    <circle cx="70" cy="134" r="12" fill="url(#dvGlow)"/>
-    <circle cx="70" cy="134" r="3.4" fill="#ffd27a"/>
-    <text x="70" y="168" text-anchor="middle" font-family="Bahnschrift,Segoe UI,Arial,sans-serif" font-weight="700" font-size="10.5" letter-spacing="3" fill="#8a7f72">URASiN</text>
-    <g stroke="#3e3832" stroke-width="2" stroke-linecap="round"><path d="M58 184h24"/><path d="M58 190h24"/></g>
-  </g>
-</svg>`;
-
 const K = window.URASIN_KART;
 const esc = s => String(s).replace(/([\\;,:"])/g, '\\$1');
-document.getElementById('device').innerHTML = DEVICE_SVG;
 if (K && K.ap_ssid && K.ap_password) {
   document.getElementById('qr').innerHTML = QR.art('WIFI:T:WPA;S:' + esc(K.ap_ssid) + ';P:' + esc(K.ap_password) + ';;');
   document.getElementById('ssid1').textContent = K.ap_ssid;

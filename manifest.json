@@ -1,8 +1,8 @@
 {
  "urun": "URASiN",
- "surum": "1.0.3",
+ "surum": "1.0.4",
  "tarih": "2026-12-02",
- "notlar": "Görüntü bağlantısı daha sağlam: kısa kopmalarda kendiliğinden yeniden bağlanır. Kurulumda PIN belirlemek zorunlu; PIN unutulursa URASiN 3 kez çıkarıp takılarak yenilenir. Scroll Lock adımı sayfalara eklendi.",
+ "notlar": "Yeni URASiN logosu: sayfalarda imleç simgesi, Başla sayfasında ürün fotoğrafı, kurulum QR'ının ortasında imleç.",
  "dosyalar": [
   {
    "yol": "boot.py",
@@ -31,28 +31,38 @@
   },
   {
    "yol": "www/phone.html",
-   "sha256": "9e3a2e2321aa7c0ea54070ef098ad8cc7397cb2daed4265c03abf2470e088b41",
-   "boyut": 35475
+   "sha256": "46b1628923800fc67c97b61c3eb70059268fa8c7bec8281cce7be2edda98c435",
+   "boyut": 35542
   },
   {
    "yol": "www/setup.html",
-   "sha256": "dc9721f9f3546d74acf5cd3a34823945127b6b0655b0006e2e1f45b20c6a4389",
-   "boyut": 16477
+   "sha256": "315c8a7af6af6546b7eb56b367c906a1a8de0ed98ecd636af50903015e610789",
+   "boyut": 17169
   },
   {
    "yol": "URASiN Başla.html",
-   "sha256": "c92cf4bbec5f9ed735e12ae789462fa15a72fffee6022e63ba948a2ef5fe1583",
-   "boyut": 19643
+   "sha256": "adf5ecdabacd92e23c5f3875afa5691444919e072f40db0463746895ccdcbb3e",
+   "boyut": 17780
   },
   {
    "yol": "URASiN Görüntü.html",
-   "sha256": "befa3ae5f36080abd4590f8fcdb4ea46c66aef1b8cae28b1a9398b97f3acf9fa",
-   "boyut": 11996
+   "sha256": "302babf23695117602e5a3fd1cf3ef208765bd2d7d4f173b12336a5eb1b0016d",
+   "boyut": 12479
+  },
+  {
+   "yol": "URASIN/logo.webp",
+   "sha256": "309add7e8dee5f8e1d714cd2813193fb20a46e53ed31be59db40b3efbda717a6",
+   "boyut": 19086
+  },
+  {
+   "yol": "URASIN/urun.webp",
+   "sha256": "3c07d19c8a4252d5ac1727e53b56a59e4e35881a2e561fd11f9ae9913c9e6f60",
+   "boyut": 30238
   },
   {
    "yol": "Yardımcı Araçlar/URASIN Kurulum.html",
-   "sha256": "6790b2231d78afed75c02c1126862a4f92ae303af7fc22854c3179a42595f9c8",
-   "boyut": 18988
+   "sha256": "bb2a38ef72da3d21813d20357bd6c23b25c55b4d21e670bd50567ef4f39412c4",
+   "boyut": 19679
   },
   {
    "yol": "Yardımcı Araçlar/URASIN Kurulum.exe",

@@ -15,8 +15,9 @@
 body{margin:0;background:var(--bg);color:var(--text);min-height:100vh}
 main{max-width:520px;margin:0 auto;padding:22px 16px calc(110px + env(safe-area-inset-bottom))}
 .logo{font-family:var(--head);font-weight:700;font-size:24px;letter-spacing:4px;display:flex;align-items:center;gap:10px}
-.logo b{width:34px;height:34px;border-radius:9px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font-size:19px;letter-spacing:0;border-bottom:3px solid #c98a12}
-.logo span{font-size:11px;letter-spacing:2.5px;color:var(--muted);margin-left:2px}
+.logo .mk{width:36px;height:36px;flex:none;overflow:visible;filter:drop-shadow(0 0 6px #ff8a1a55)}
+.wm{color:#fff1e6}.wm i{font-style:normal;position:relative;display:inline-block}.wm i::before{content:"";position:absolute;left:50%;top:.06em;width:.2em;height:.2em;background:#ffb224;border-radius:.04em;transform:translateX(-50%) rotate(45deg);box-shadow:0 0 .25em #ffb224aa}
+.logo .sub{font-size:11px;letter-spacing:2.5px;color:var(--muted);margin-left:2px}
 .lead{color:var(--muted);line-height:1.5;margin:12px 0 18px;font-size:15px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 12px}
 .card h2{margin:0 0 12px;font-family:var(--head);font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--acc);display:flex;align-items:center;gap:8px}
@@ -63,7 +64,7 @@ button.small{padding:7px 10px;font-size:13px}
 </head>
 <body>
 <main id="form">
-  <div class="logo"><b>U</b>URASiN <span>KURULUM</span></div>
+  <div class="logo"><svg class="mk" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="mkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc23a"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient></defs><path d="M17 2.5v5M7.5 5l4 4M3 13.5h5.5" stroke="#ffb224" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M14 11v23l5.6-5.2 4.1 8.2 4.3-2.1-4.1-8h7.6z" fill="url(#mkG)" stroke="#fff0e2" stroke-width="2.2" stroke-linejoin="round"/></svg><span class="wm">URAS<i>ı</i>N</span> <span class="sub">KURULUM</span></div>
   <p class="lead">URASiN'i evdeki Wi-Fi'a bağlayalım. Bir kez yapman yeterli.</p>
   <div id="err" class="msg bad" hidden></div>
 
@@ -193,7 +194,7 @@ async function load() {
     mode = d.mode || 'ap';
     if (mode === 'ev') {
       document.title = 'URASiN Ayarlar';
-      $('.logo span').textContent = 'AYARLAR';
+      $('.logo .sub').textContent = 'AYARLAR';
       $('.lead').innerHTML = 'Wi-Fi, PIN ve profil ayarları. Kaydedince URASiN birkaç saniyeliğine yeniden başlar. <a href="/" style="color:var(--acc)">Geri dön</a>';
     }
     markRk(d.remote_key || 'SCROLL_LOCK');

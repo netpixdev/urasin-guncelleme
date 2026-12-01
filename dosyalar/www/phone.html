@@ -25,7 +25,8 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;str
 /* giriş */
 #login{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
 .logo{font-family:var(--head);font-weight:700;font-size:30px;letter-spacing:5px;display:flex;align-items:center;gap:12px}
-.logo b{width:40px;height:40px;border-radius:10px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font-size:22px;letter-spacing:0;border-bottom:4px solid #c98a12}
+.logo .mk{width:42px;height:42px;flex:none;overflow:visible;filter:drop-shadow(0 0 6px #ff8a1a55)}
+.wm{color:#fff1e6}.wm i{font-style:normal;position:relative;display:inline-block}.wm i::before{content:"";position:absolute;left:50%;top:.06em;width:.2em;height:.2em;background:#ffb224;border-radius:.04em;transform:translateX(-50%) rotate(45deg);box-shadow:0 0 .25em #ffb224aa}
 #pin{width:220px;text-align:center;font-size:30px;letter-spacing:12px;font-family:ui-monospace,Consolas,monospace;padding:12px 0 12px 12px}
 #loginErr{color:#ff9ea1;min-height:20px}
 .hint{color:var(--muted);font-size:14px;max-width:320px;line-height:1.5}
@@ -102,7 +103,7 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;str
   <div><div style="font-size:46px;margin-bottom:10px">🔒</div><b style="font-size:19px">Bu URASiN doğrulanamadı</b><br><span style="color:var(--muted);font-size:15px">Bu cihaz orijinal URASiN olarak doğrulanamadı; bu yüzden çalışmıyor. Satın aldığın yerle iletişime geç.</span></div>
 </div>
 <div id="login" hidden>
-  <div class="logo"><b>U</b>URASiN</div>
+  <div class="logo"><svg class="mk" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="mkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc23a"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient></defs><path d="M17 2.5v5M7.5 5l4 4M3 13.5h5.5" stroke="#ffb224" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M14 11v23l5.6-5.2 4.1 8.2 4.3-2.1-4.1-8h7.6z" fill="url(#mkG)" stroke="#fff0e2" stroke-width="2.2" stroke-linejoin="round"/></svg><span class="wm">URAS<i>ı</i>N</span></div>
   <div class="hint">Kurulumda belirlediğin 6 haneli PIN'i gir.</div>
   <input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="••••••">
   <button class="primary" id="loginBtn" style="width:220px">Bağlan</button>

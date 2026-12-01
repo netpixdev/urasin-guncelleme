@@ -20,8 +20,9 @@
 body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#2a2113 0%,var(--bg) 60%) fixed;color:var(--text);min-height:100vh}
 main{max-width:620px;margin:0 auto;padding:44px 20px 60px}
 .logo{font-family:var(--head);font-weight:700;font-size:28px;letter-spacing:5px;display:flex;align-items:center;gap:12px}
-.logo b{width:40px;height:40px;border-radius:10px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font-size:22px;letter-spacing:0;border-bottom:4px solid #c98a12}
-.logo span{font-size:13px;letter-spacing:3px;color:var(--muted);font-weight:600;margin-left:4px}
+.logo .mk{width:42px;height:42px;flex:none;overflow:visible;filter:drop-shadow(0 0 6px #ff8a1a55)}
+.wm{color:#fff1e6}.wm i{font-style:normal;position:relative;display:inline-block}.wm i::before{content:"";position:absolute;left:50%;top:.06em;width:.2em;height:.2em;background:#ffb224;border-radius:.04em;transform:translateX(-50%) rotate(45deg);box-shadow:0 0 .25em #ffb224aa}
+.logo .sub{font-size:13px;letter-spacing:3px;color:var(--muted);font-weight:600;margin-left:4px}
 .lead{color:var(--muted);line-height:1.55;margin:14px 0 26px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 16px}
 .status{display:flex;align-items:center;gap:12px;font-size:17px;margin-bottom:18px}
@@ -42,7 +43,7 @@ details input{width:100%;margin-top:8px;background:var(--raised);border:1px soli
 </head>
 <body>
 <main>
-  <div class="logo"><b>U</b>URASiN <span>GÖRÜNTÜ</span></div>
+  <div class="logo"><svg class="mk" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="mkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc23a"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient></defs><path d="M17 2.5v5M7.5 5l4 4M3 13.5h5.5" stroke="#ffb224" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M14 11v23l5.6-5.2 4.1 8.2 4.3-2.1-4.1-8h7.6z" fill="url(#mkG)" stroke="#fff0e2" stroke-width="2.2" stroke-linejoin="round"/></svg><span class="wm">URAS<i>ı</i>N</span> <span class="sub">GÖRÜNTÜ</span></div>
   <p class="lead">Bilgisayarının ekranını telefonda görmek için “Ekranı paylaş”a bas ve <b>tüm ekranı</b> seç. Bu sayfa açık kaldıkça yayın sürer; küçültebilirsin.</p>
 
   <div id="note" class="msg" hidden></div>
