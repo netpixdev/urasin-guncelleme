@@ -1,8 +1,7 @@
-# URASiN — Güncelleme dağıtımı
+# URASiN güncellemeleri
 
-Bu **public** depo, URASiN cihazlarının güncellemeyi indirdiği yerdir.
+URASiN yeni bir sürüm çıktığında bunu telefonda gösterir. **Güncelle**'ye, sonra **Evet, güncelle**'ye dokunman yeterli; ayarların korunur.
 
-- Dosyalar `urasin_arac.py paket ...` ile **otomatik üretilir ve imzalanır**. Elle düzenleme.
-- `manifest.json` + `manifest.sig` imzalıdır; cihaz imzayı doğrulamadan hiçbir şey kurmaz.
-- Çekirdek yazılım burada **derlenmiş (.mpy)** olarak durur; kaynak kod ana (private) depodadır.
-- Burada gizli bilgi yoktur (imza anahtarı asla buraya konmaz).
+## 1.0.6 · 2 Aralık 2026
+
+URASiN'in ilk sürümü. Telefonla kurulum, uzaktan kontrol, ekran görüntüsü ve hazır makro profilleri.
