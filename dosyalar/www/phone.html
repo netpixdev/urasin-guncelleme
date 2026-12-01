@@ -414,7 +414,11 @@ document.querySelectorAll('#modes button').forEach(b => b.onclick = () => {
 const dist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
 const mid = (a, b) => ({x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2});
 
+// Görüntünün üstündeki düğmeler (güncelleme bandı, üst çubuk) fare kontrolüne dahil değil: dokunuş onların
+// kendi tıklamasına kalsın, bilgisayara tık olarak gitmesin.
+const onUi = e => !!(e.target && e.target.closest && e.target.closest('#upd, #topbar > *, button, a, input, select, textarea, label'));
 view.addEventListener('touchstart', e => {
+  if (onUi(e)) return;
   e.preventDefault();
   if (e.touches.length === 1) {
     const t = e.touches[0];
@@ -437,6 +441,7 @@ view.addEventListener('touchstart', e => {
 }, {passive: false});
 
 view.addEventListener('touchmove', e => {
+  if (onUi(e)) return;
   e.preventDefault();
   if (P && e.touches.length === 2) {
     const [a, b] = e.touches, m = mid(a, b);
@@ -464,6 +469,7 @@ view.addEventListener('touchmove', e => {
 }, {passive: false});
 
 view.addEventListener('touchend', e => {
+  if (onUi(e)) return;
   e.preventDefault();
   if (P) { if (e.touches.length < 2) P = null; return; }
   if (!T || e.touches.length) return;
@@ -479,11 +485,12 @@ view.addEventListener('touchcancel', () => { clearTimeout(longT); if (T && T.dra
 
 // Bilgisayardan açılırsa fareyle de çalışsın
 view.addEventListener('mousedown', e => {
-  if (e.button !== 0 || e.sourceCapabilities?.firesTouchEvents) return;
+  if (e.button !== 0 || e.sourceCapabilities?.firesTouchEvents || onUi(e)) return;
   const p = norm(e.clientX, e.clientY); if (!p) return;
   ripple(e.clientX, e.clientY); send({a: 'click', b: 'left', ...p});
 });
 view.addEventListener('contextmenu', e => {
+  if (onUi(e)) return;
   e.preventDefault(); const p = norm(e.clientX, e.clientY); if (!p) return;
   ripple(e.clientX, e.clientY, true); send({a: 'click', b: 'right', ...p});
 });
