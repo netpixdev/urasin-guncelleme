@@ -582,11 +582,26 @@ function handleUpdate(i) {
 }
 $('#updMore').onclick = () => { $('#updNotes').hidden = !$('#updNotes').hidden; };
 $('#updLater').onclick = () => { localStorage.setItem('urasin.updLater', updShownFor); $('#upd').hidden = true; };
+// Onay sayfanın içinde sorulur: bazı telefon tarayıcıları confirm() penceresini sessizce engeller
+// (pencere çıkmaz, "hayır" sayılır) ve düğme hiçbir şey yapmıyor gibi görünür.
+let updArmed = 0;
+function updDisarm() {
+  updArmed = 0; $('#updGo').textContent = 'Güncelle';
+  $('#updNotes').hidden = true; $('#updNotes').textContent = (info.guncelleme && info.guncelleme.notlar) || 'Sürüm notu yok.';
+}
 $('#updGo').onclick = async () => {
-  if (!confirm('URASiN güncellenecek. Yaklaşık 1 dakika sürer; bu sırada telefondan kontrol kapanır. Devam edilsin mi?')) return;
+  if (Date.now() - updArmed > 8000) {        // 1. dokunuş: ne olacağını anlat, onay iste
+    updArmed = Date.now();
+    $('#updGo').textContent = 'Evet, güncelle';
+    $('#updNotes').textContent = 'URASiN kendini güncelleyecek. Yaklaşık 1 dakika sürer; bu sırada telefondan kontrol kapanır ve URASiN çıkarılmamalı. Başlatmak için “Evet, güncelle”ye dokun.';
+    $('#updNotes').hidden = false;
+    setTimeout(() => { if (updArmed && Date.now() - updArmed >= 8000) updDisarm(); }, 8100);
+    return;
+  }
+  updArmed = 0; $('#updGo').disabled = true; $('#updGo').textContent = 'Başlatılıyor…';
   try {
     const r = await api('/api/update/apply', {});
-    if (!r.ok) { toast(r.error || 'Güncelleme başlatılamadı', 3000); return; }
+    if (!r.ok) { toast(r.error || 'Güncelleme başlatılamadı', 3000); $('#updGo').disabled = false; updDisarm(); return; }
     updBusy = true; $('#upd').hidden = true; $('#updBusy').hidden = false;
     rtcMode = false; stopRtc(); img.removeAttribute('src');
     await sleep(15000);
@@ -595,7 +610,7 @@ $('#updGo').onclick = async () => {
       await sleep(3000);
     }
     $('#updBusy').textContent = 'URASiN henüz hazır değil. Birkaç dakika sonra sayfayı yenile.';
-  } catch { toast('URASiN\'e ulaşılamadı'); }
+  } catch { toast('URASiN\'e ulaşılamadı'); $('#updGo').disabled = false; updDisarm(); }
 };
 
 // ------------------------------------------------------------ başlat

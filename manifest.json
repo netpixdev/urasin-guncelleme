@@ -1,8 +1,8 @@
 {
  "urun": "URASiN",
- "surum": "1.0.5",
+ "surum": "1.0.6",
  "tarih": "2026-12-02",
- "notlar": "Telefondaki düğmeler düzeldi: Güncelle, Sonra, Sığdır, Ayarlar ve Çıkış artık dokununca çalışır; dokunuş bilgisayara tık olarak gitmez.",
+ "notlar": "Güncelleme onayı artık sayfanın içinde soruluyor: Güncelle'ye dokun, sonra Evet, güncelle'ye dokun. Onay penceresini engelleyen telefonlarda da çalışır.",
  "dosyalar": [
   {
    "yol": "boot.py",
@@ -31,8 +31,8 @@
   },
   {
    "yol": "www/phone.html",
-   "sha256": "c32b7d15e8fba14a23505a52e1f80617c4ed91ba50d5d6ae0d5847627720965c",
-   "boyut": 36591
+   "sha256": "342ae7b1fd4389cd65c522c236d3f0ed4dfa56c047d213df8669cd7cbc784bf5",
+   "boyut": 37599
   },
   {
    "yol": "www/setup.html",
