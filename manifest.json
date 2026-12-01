@@ -1,8 +1,8 @@
 {
  "urun": "URASiN",
- "surum": "1.0.2",
- "tarih": "2026-12-01",
- "notlar": "Kurulum kolaylaştı: URASiN'i takınca açılan 'URASiN Başla' sayfası, telefonla okutulacak kurulum kodunu gösteriyor. Bilgisayardan kurulum araçları 'Yardımcı Araçlar' klasörüne taşındı.",
+ "surum": "1.0.3",
+ "tarih": "2026-12-02",
+ "notlar": "Görüntü bağlantısı daha sağlam: kısa kopmalarda kendiliğinden yeniden bağlanır. Kurulumda PIN belirlemek zorunlu; PIN unutulursa URASiN 3 kez çıkarıp takılarak yenilenir. Scroll Lock adımı sayfalara eklendi.",
  "dosyalar": [
   {
    "yol": "boot.py",
@@ -16,13 +16,13 @@
   },
   {
    "yol": "lib/urasin_app.mpy",
-   "sha256": "9438d7b8e3f0ad0558c29f4fac6b295a13e7cd22965ca21bcaef9323847928dd",
-   "boyut": 17412
+   "sha256": "cfca869b1bcc41c5f0cbb105dc049e367b1fc2d7e0d559144be8e5f5af1b9cad",
+   "boyut": 18007
   },
   {
    "yol": "lib/urasin_core.mpy",
-   "sha256": "9a6a1985cce2467c0493de3d6280fb756bc3184ccbf858779cba73670c5a0612",
-   "boyut": 17807
+   "sha256": "4bb402932f805415f3c226af02012a7cd992b414719318d04bbe3b7017e00c68",
+   "boyut": 17808
   },
   {
    "yol": "lib/urasin_update.mpy",
@@ -31,23 +31,23 @@
   },
   {
    "yol": "www/phone.html",
-   "sha256": "968a55b2e39287077f0a7df14898624510d36edf92d70cffc724b6be858ce9b3",
-   "boyut": 32852
+   "sha256": "9e3a2e2321aa7c0ea54070ef098ad8cc7397cb2daed4265c03abf2470e088b41",
+   "boyut": 35475
   },
   {
    "yol": "www/setup.html",
-   "sha256": "13198518629751b95d6591a3293f672e90c2623b35b511a97a2d65ea5ba874b3",
-   "boyut": 15547
+   "sha256": "dc9721f9f3546d74acf5cd3a34823945127b6b0655b0006e2e1f45b20c6a4389",
+   "boyut": 16477
   },
   {
    "yol": "URASiN Başla.html",
-   "sha256": "388b900781fc88f88124744bb9d0aff4034eea519ef998afc08102fd72dfb009",
-   "boyut": 12438
+   "sha256": "c92cf4bbec5f9ed735e12ae789462fa15a72fffee6022e63ba948a2ef5fe1583",
+   "boyut": 19643
   },
   {
    "yol": "URASiN Görüntü.html",
-   "sha256": "d0198a250dcaaf214452fe8924ad7eb69688a7285882d2428125851b6981e297",
-   "boyut": 10350
+   "sha256": "befa3ae5f36080abd4590f8fcdb4ea46c66aef1b8cae28b1a9398b97f3acf9fa",
+   "boyut": 11996
   },
   {
    "yol": "Yardımcı Araçlar/URASIN Kurulum.html",

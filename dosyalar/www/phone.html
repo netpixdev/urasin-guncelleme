@@ -107,6 +107,12 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;str
   <input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="••••••">
   <button class="primary" id="loginBtn" style="width:220px">Bağlan</button>
   <div id="loginErr"></div>
+  <details style="max-width:300px;color:var(--muted);font-size:14px;line-height:1.5;text-align:left">
+    <summary style="cursor:pointer;text-align:center">PIN'imi unuttum</summary>
+    <p style="margin:10px 0 0">URASiN'i bilgisayardan <b>3 kez art arda çıkarıp tak</b> (her seferinde 2 saniye bekle).
+      Işığı çift çift yanıp sönmeye başlayınca kutudaki kartın QR kodunu (ya da sürücüdeki “URASiN Başla”
+      sayfasındakini) okut ve yeni bir PIN belirle. Wi-Fi ayarın korunur.</p>
+  </details>
 </div>
 
 <div id="app" hidden>
@@ -177,11 +183,15 @@ let toastT;
 function toast(m, ms = 1800) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
 function vibrate(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch {} }
 
-async function api(path, body) {
-  const r = await fetch(path, body === undefined ? {headers: {'X-Token': tok}} :
-    {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Token': tok}, body: JSON.stringify(body)});
-  if (r.status === 401) { logout(); throw new Error('giriş gerekli'); }
-  return r.json();
+async function api(path, body, ms) {
+  // URASiN bir an yanıt vermezse istek sonsuza dek beklemesin (yoksa yeniden bağlanma takılı kalır)
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || 8000);
+  try {
+    const r = await fetch(path, body === undefined ? {headers: {'X-Token': tok}, signal: ac.signal} :
+      {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Token': tok}, body: JSON.stringify(body), signal: ac.signal});
+    if (r.status === 401) { logout(); throw new Error('giriş gerekli'); }
+    return await r.json();
+  } finally { clearTimeout(t); }
 }
 
 // ------------------------------------------------------------ giriş
@@ -310,11 +320,11 @@ function setConn(ok) { $('#conn').className = 'dot' + (ok ? ' ok' : ''); $('#con
 // ------------------------------------------------------------ tarayıcıdan ekran paylaşımı (WebRTC)
 // Bilgisayardaki "URASiN Görüntü" sayfası ekranı paylaşıyorsa görüntü ev ağında doğrudan buraya gelir;
 // URASiN yalnızca iki tarafı tanıştırır.
-let rtcMode = false, rtcPc = null, rtcBusy = false, rtcRetry = null;
+let rtcMode = false, rtcPc = null, rtcBusy = false, rtcRetry = null, rtcGrace = null, rtcSince = 0, rtcMiss = 0;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function useMedia(el) { M = el; img.hidden = el !== img; vid.hidden = el !== vid; natW = natH = 0; resetZoom(); }
-function stopRtc() { clearTimeout(rtcRetry); if (rtcPc) { const pc = rtcPc; rtcPc = null; pc.close(); } vid.srcObject = null; }
-function scheduleRtc(ms) { clearTimeout(rtcRetry); rtcRetry = setTimeout(() => { if (rtcMode && tok) startRtc(); }, ms); }
+function stopRtc() { clearTimeout(rtcRetry); rtcRetry = null; clearTimeout(rtcGrace); rtcGrace = null; if (rtcPc) { const pc = rtcPc; rtcPc = null; pc.close(); } vid.srcObject = null; }
+function scheduleRtc(ms) { clearTimeout(rtcRetry); rtcRetry = setTimeout(() => { rtcRetry = null; if (rtcMode && tok) startRtc(); }, ms); }
 function iceDone(pc, ms) {
   return new Promise(res => {
     if (pc.iceGatheringState === 'complete') return res();
@@ -324,15 +334,21 @@ function iceDone(pc, ms) {
 }
 async function startRtc() {
   if (rtcBusy || !tok) return;
-  rtcBusy = true; stopRtc();
+  rtcBusy = true; stopRtc(); rtcSince = Date.now();
   const pc = new RTCPeerConnection({iceServers: []}); rtcPc = pc;
   try {
     pc.addTransceiver('video', {direction: 'recvonly'});
     pc.ontrack = e => { vid.srcObject = e.streams && e.streams[0] ? e.streams[0] : new MediaStream([e.track]); vid.play().catch(() => {}); };
     pc.onconnectionstatechange = () => {
       if (rtcPc !== pc) return;
-      if (pc.connectionState === 'connected') setConn(true);
-      if (['failed', 'disconnected', 'closed'].includes(pc.connectionState)) { setConn(false); showWait('Bağlantı koptu, yeniden bağlanılıyor…'); scheduleRtc(2000); }
+      const st = pc.connectionState;
+      if (st === 'connected') { clearTimeout(rtcGrace); rtcGrace = null; setConn(true); return; }
+      if (st === 'disconnected') {        // Wi-Fi bir an takıldı: çoğu zaman birkaç saniyede kendiliğinden düzelir
+        setConn(false); clearTimeout(rtcGrace);
+        rtcGrace = setTimeout(() => { rtcGrace = null; if (rtcPc === pc && pc.connectionState !== 'connected') { showWait('Bağlantı koptu, yeniden bağlanılıyor…'); startRtc(); } }, 5000);
+        return;
+      }
+      if (st === 'failed' || st === 'closed') { setConn(false); showWait('Bağlantı koptu, yeniden bağlanılıyor…'); scheduleRtc(800); }
     };
     await pc.setLocalDescription(await pc.createOffer());
     await iceDone(pc, 2000);
@@ -340,7 +356,7 @@ async function startRtc() {
     if (!r.ok) throw new Error(r.error || 'istek reddedildi');
     for (let i = 0; i < 40 && rtcPc === pc; i++) {
       await sleep(500);
-      const a = await api('/api/rtc/result?id=' + encodeURIComponent(r.id));
+      let a; try { a = await api('/api/rtc/result?id=' + encodeURIComponent(r.id), undefined, 4000); } catch { continue; }
       if (a.sdp) { await pc.setRemoteDescription({type: 'answer', sdp: a.sdp}); return; }
       if (a.gone) break;
     }
@@ -520,7 +536,9 @@ async function refreshInfo() {
     if (info.kilitli) { $('#locked').hidden = false; rtcMode = false; if (typeof stopRtc === 'function') stopRtc(); img.removeAttribute('src'); return; }
     $('#locked').hidden = true;
     handleUpdate(info);
+    if (!info.screen_rtc && rtcMode && ++rtcMiss < 6 && rtcPc && rtcPc.connectionState === 'connected') return;   // görüntü akıyorsa bir an görünmemesi önemsiz
     if (info.screen_rtc) {          // bilgisayarda tarayıcıdan ekran paylaşımı açık: onu kullan
+      rtcMiss = 0;
       if (!rtcMode) {
         rtcMode = true; img.removeAttribute('src'); monitors = []; renderMonitors();
         useMedia(vid); showWait('Ekrana bağlanılıyor…'); startRtc();
@@ -578,6 +596,11 @@ function start() {
   setTimeout(layout, 30); refreshInfo();
 }
 setInterval(() => { if (tok && !$('#app').hidden) refreshInfo(); }, 1500);
+setInterval(() => {   // bekçi: görüntü modu açık ama bağlantı yok ve yeniden deneme de kurulmamışsa başlat
+  if (!rtcMode || !tok || rtcBusy || rtcRetry || rtcGrace || document.hidden) return;
+  const st = rtcPc ? rtcPc.connectionState : 'none';
+  if (st === 'none' || st === 'failed' || st === 'closed' || (st !== 'connected' && Date.now() - rtcSince > 25000)) startRtc();
+}, 3000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !tok) return;
   if (rtcMode) { if (!rtcPc || rtcPc.connectionState !== 'connected') startRtc(); } else startStream();

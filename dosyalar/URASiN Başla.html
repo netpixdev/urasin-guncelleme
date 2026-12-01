@@ -13,13 +13,23 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--soft);color:var(--text)}
 main{max-width:920px;margin:0 auto;padding:36px 22px 50px}
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:34px 34px 30px;margin-bottom:22px;color:#f3ede4;display:flex;align-items:center;gap:24px;
+  background:radial-gradient(420px 300px at 82% 40%,#ffb22438,transparent 65%),radial-gradient(260px 200px at 0% 100%,#ffb2241c,transparent 70%),linear-gradient(160deg,#1d1a16,#0c0b09 72%);box-shadow:0 16px 50px #2b1d0026}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(135deg,#ffffff06 0 2px,transparent 2px 11px)}
+.hero>div{position:relative;z-index:1;flex:1;min-width:0}
+.hero .dev{position:relative;z-index:1;flex:none;width:150px}.hero .dev svg{width:100%;height:auto;display:block}
+.tagline{font-family:var(--head);font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#b9ad9c;margin-top:10px}.tagline i{font-style:normal;color:var(--acc)}
+.hero .lead{color:#d8cfc2;margin:16px 0 0;max-width:460px}
+@media (max-width:620px){.hero .dev{width:96px}.hero{padding:26px 22px}}
 .logo{font-family:var(--head);font-weight:700;font-size:30px;letter-spacing:5px;display:flex;align-items:center;gap:12px}
-.logo b{width:42px;height:42px;border-radius:11px;background:var(--acc);color:var(--ink);display:grid;place-items:center;font-size:23px;letter-spacing:0;border-bottom:4px solid #c98a12}
+.logo b{width:42px;height:42px;border-radius:11px;background:var(--acc);color:var(--ink);display:grid;place-items:center;font-size:23px;letter-spacing:0;box-shadow:inset 0 -4px 0 #c98a12}
 .lead{color:var(--muted);font-size:17px;margin:10px 0 26px;line-height:1.5}
 .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;margin-bottom:18px;box-shadow:0 6px 24px #0000000a}
 h2{font-family:var(--head);font-size:15px;letter-spacing:2px;text-transform:uppercase;margin:0 0 18px;color:#9a6a00}
 .setup{display:flex;gap:30px;align-items:center;flex-wrap:wrap}
-.qr{width:250px;height:250px;flex:none;border:1px solid var(--line);border-radius:14px;padding:8px;background:#fff}
+.qr{width:260px;height:260px;flex:none;border-radius:18px;padding:10px;background:#fff;box-shadow:0 0 0 1px var(--line),0 8px 22px #2b1d0014;position:relative}
+.qr::before,.qr::after{content:"";position:absolute;width:30px;height:30px;border:4px solid var(--acc)}
+.qr::before{left:-8px;top:-8px;border-right:0;border-bottom:0;border-radius:14px 0 0 0}.qr::after{right:-8px;bottom:-8px;border-left:0;border-top:0;border-radius:0 0 14px 0}
 .qr svg{width:100%;height:100%}
 ol{margin:0;padding-left:24px;font-size:18px;line-height:1.65;flex:1;min-width:280px}
 ol li{margin-bottom:8px}
@@ -35,8 +45,14 @@ a.btn{display:inline-block;margin-top:6px;background:var(--acc);color:var(--ink)
 </head>
 <body>
 <main>
-  <div class="logo"><b>U</b>URASiN</div>
-  <p class="lead">Hoş geldin! URASiN'i telefonunla bir dakikada kurarsın. Bilgisayara hiçbir şey kurman gerekmez.</p>
+  <header class="hero">
+    <div>
+      <div class="logo"><b>U</b>URASiN</div>
+      <div class="tagline">Makro <i>·</i> Uzaktan kontrol <i>·</i> Ekran</div>
+      <p class="lead">Hoş geldin! URASiN'i telefonunla bir dakikada kurarsın. Bilgisayara hiçbir şey kurman gerekmez.</p>
+    </div>
+    <div class="dev" id="device"></div>
+  </header>
 
   <section class="card" id="setupCard">
     <h2>1 · Telefonunla kur</h2>
@@ -60,22 +76,24 @@ a.btn{display:inline-block;margin-top:6px;background:var(--acc);color:var(--ink)
   <section class="card">
     <h2>2 · Kullan</h2>
     <ul>
+      <li>Klavyede <b>Scroll Lock</b>'a bas, ışığı yansın. Telefondan bağlantı bu tuşla açılır, kapatınca kesilir.</li>
       <li>Telefonunu tekrar <b>ev Wi-Fi'ına</b> bağla, tarayıcıda <code>urasin.local</code> adresini aç ve PIN'ini gir.</li>
       <li>Bilgisayarının ekranını telefonda görmek için bu sürücüdeki <b>URASiN Görüntü</b> dosyasını aç ve <b>Ekranı paylaş</b>'a bas.<br>
         <a class="btn" href="URASiN Görüntü.html">URASiN Görüntü'yü aç</a></li>
       <li>Makrolar: <b>Caps Lock</b>'a bas, makro başlar; bir daha bas, durur.</li>
     </ul>
     <p class="small">Wi-Fi, PIN ve profil ayarlarını sonradan telefonda <b>Ayarlar</b>'dan değiştirebilirsin. Adı “5G” ile biten Wi-Fi ağları çalışmaz.
+      <b>PIN'ini unutursan:</b> URASiN'i 3 kez art arda çıkarıp tak; ışığı çift çift yanıp sönünce yukarıdaki kodu yeniden okut ve yeni PIN belirle.
       Telefonun yoksa “Yardımcı Araçlar” klasöründeki sayfayla bilgisayardan da kurabilirsin.</p>
   </section>
 </main>
 <script>
 'use strict';
 const QR = (() => {
-  const ECC = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];        // blok başına hata düzeltme baytı (M)
-  const BLOCKS = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];               // blok sayısı (M)
+  const LV = {   // blok başına hata düzeltme baytı, blok sayısı, biçim bitleri
+    M: {ecc: [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], blocks: [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5], bits: 0},
+    H: {ecc: [-1, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28], blocks: [-1, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8], bits: 2}};
   const rawModules = v => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const a = Math.floor(v / 7) + 2; r -= (25 * a - 10) * a - 55; if (v >= 7) r -= 36; } return r; };
-  const dataCodewords = v => Math.floor(rawModules(v) / 8) - ECC[v] * BLOCKS[v];
   const gfMul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 0xFF; };
   function rsDivisor(deg) {
     const r = new Array(deg).fill(0); r[deg - 1] = 1; let root = 1;
@@ -87,7 +105,9 @@ const QR = (() => {
     for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= gfMul(c, f); }); }
     return r;
   }
-  function encode(text) {
+  function encode(text, level) {
+    const L = LV[level || 'M'], ECC = L.ecc, BLOCKS = L.blocks;
+    const dataCodewords = v => Math.floor(rawModules(v) / 8) - ECC[v] * BLOCKS[v];
     const bytes = Array.from(new TextEncoder().encode(text));
     let ver = 1;
     for (; ver <= 10; ver++) if (4 + (ver <= 9 ? 8 : 16) + bytes.length * 8 <= dataCodewords(ver) * 8) break;
@@ -128,7 +148,7 @@ const QR = (() => {
       }));
     }
     const formatBits = mask => {
-      const d = (0 << 3) | mask;              // M = 00
+      const d = (L.bits << 3) | mask;         // M = 00, H = 10
       let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
       const b = ((d << 10) | r) ^ 0x5412, g = i => ((b >>> i) & 1) === 1;
       for (let i = 0; i <= 5; i++) set(8, i, g(i));
@@ -171,21 +191,77 @@ const QR = (() => {
     let best = 0, bestP = Infinity;
     for (let k = 0; k < 8; k++) { applyMask(k); formatBits(k); const p = penalty(); if (p < bestP) { bestP = p; best = k; } applyMask(k); }
     applyMask(best); formatBits(best);
+    m.fn = fn; m.ver = ver;
     return m;
   }
-  function svg(text) {
-    const m = encode(text), n = m.length, q = 4;
-    let d = '';
-    m.forEach((r, y) => r.forEach((c, x) => { if (c) d += 'M' + (x + q) + ',' + (y + q) + 'h1v1h-1z'; }));
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (n + 2 * q) + ' ' + (n + 2 * q) + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+  // Markalı QR: yuvarlak noktalar, yuvarlatılmış köşe gözleri, ortada URASiN rozeti (H düzeyi %30 hatayı tolere eder)
+  const rr = (x, y, w, h, r) => 'M' + (x + r) + ',' + y + 'h' + (w - 2 * r) + 'a' + r + ',' + r + ' 0 0 1 ' + r + ',' + r + 'v' + (h - 2 * r) +
+    'a' + r + ',' + r + ' 0 0 1 ' + (-r) + ',' + r + 'h' + (2 * r - w) + 'a' + r + ',' + r + ' 0 0 1 ' + (-r) + ',' + (-r) + 'v' + (2 * r - h) +
+    'a' + r + ',' + r + ' 0 0 1 ' + r + ',' + (-r) + 'z';
+  function zone(m) {           // ortadaki rozet alanı; işlev desenine (hizalama vb.) çarparsa rozet yok
+    const n = m.length, c = (n - 1) / 2, h = n >= 33 ? 4 : 3;
+    for (let y = c - h; y <= c + h; y++) for (let x = c - h; x <= c + h; x++) if (m.fn[y][x]) return null;
+    return {c, h};
   }
-  return {encode, svg};
+  function art(text, o) {
+    o = o || {};
+    const m = encode(text, 'H'), n = m.length, q = o.quiet == null ? 2 : o.quiet, ink = o.ink || '#16120d', eye = o.eye || '#9a5f00';
+    const z = o.logo === false ? null : zone(m);
+    const inFinder = (x, y) => (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7);
+    const inZone = (x, y) => z && Math.abs(x - z.c) <= z.h && Math.abs(y - z.c) <= z.h;
+    let dots = '', rings = '', pupils = '';
+    m.forEach((r, y) => r.forEach((c, x) => {
+      if (c && !inFinder(x, y) && !inZone(x, y)) dots += 'M' + (x + q + 0.04) + ',' + (y + q + 0.5) + 'a.46,.46 0 1,0 .92,0a.46,.46 0 1,0 -.92,0';
+    }));
+    [[0, 0], [n - 7, 0], [0, n - 7]].forEach(([ex, ey]) => {
+      rings += rr(ex + q, ey + q, 7, 7, 2.1) + rr(ex + q + 1, ey + q + 1, 5, 5, 1.35);
+      pupils += rr(ex + q + 2, ey + q + 2, 3, 3, 0.95);
+    });
+    let logo = '';
+    if (z) {
+      const s = 2 * z.h + 1 - 1.2, x0 = z.c - z.h + q + 0.6, y0 = x0;
+      logo = '<path d="' + rr(x0, y0, s, s, 1.9) + '" fill="#ffb224"/><path d="' + rr(x0, y0 + s - 0.8, s, 0.8, 0.4) + '" fill="#c98a12" opacity=".55"/>' +
+        '<text x="' + (x0 + s / 2) + '" y="' + (y0 + s / 2 + 0.15) + '" text-anchor="middle" dominant-baseline="central" font-family="Bahnschrift,Segoe UI,Arial,sans-serif" font-weight="700" font-size="' + (s * 0.66) + '" fill="#1c1403">U</text>';
+    }
+    const w = n + 2 * q;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + w + '"><rect width="100%" height="100%" fill="#fff"/>' +
+      '<path d="' + dots + '" fill="' + ink + '"/><path d="' + rings + '" fill="' + ink + '" fill-rule="evenodd"/><path d="' + pupils + '" fill="' + eye + '"/>' + logo + '</svg>';
+  }
+  return {encode, art};
 })();
 
+const DEVICE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 230" aria-label="URASiN cihazı">
+  <defs>
+    <linearGradient id="dvBody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a342e"/><stop offset=".18" stop-color="#2a2521"/><stop offset=".7" stop-color="#191613"/><stop offset="1" stop-color="#0f0d0b"/></linearGradient>
+    <linearGradient id="dvFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25211d"/><stop offset="1" stop-color="#14120f"/></linearGradient>
+    <linearGradient id="dvMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e8a84"/><stop offset=".35" stop-color="#e9e6e1"/><stop offset=".6" stop-color="#b9b5ae"/><stop offset="1" stop-color="#6d6964"/></linearGradient>
+    <radialGradient id="dvGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb224" stop-opacity=".55"/><stop offset="1" stop-color="#ffb224" stop-opacity="0"/></radialGradient>
+    <radialGradient id="dvShadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="dvBadge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc552"/><stop offset="1" stop-color="#f0a010"/></linearGradient>
+  </defs>
+  <ellipse cx="70" cy="218" rx="46" ry="7" fill="url(#dvShadow)"/>
+  <g transform="rotate(-9 70 120)">
+    <rect x="52" y="10" width="36" height="34" rx="3" fill="url(#dvMetal)"/>
+    <rect x="58" y="18" width="8" height="5" rx="1" fill="#3b3833"/><rect x="74" y="18" width="8" height="5" rx="1" fill="#3b3833"/>
+    <rect x="48" y="38" width="44" height="12" rx="3" fill="#1d1a17"/>
+    <rect x="30" y="44" width="80" height="166" rx="22" fill="url(#dvBody)" stroke="#47403a" stroke-width="1.2"/>
+    <rect x="38" y="54" width="64" height="146" rx="16" fill="url(#dvFace)"/>
+    <path d="M36 70 Q36 50 52 48" stroke="#fff" stroke-opacity=".22" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <rect x="50" y="74" width="40" height="40" rx="10" fill="url(#dvBadge)"/>
+    <rect x="50" y="108" width="40" height="6" rx="3" fill="#c98a12" opacity=".7"/>
+    <text x="70" y="96" text-anchor="middle" dominant-baseline="central" font-family="Bahnschrift,Segoe UI,Arial,sans-serif" font-weight="700" font-size="27" fill="#1c1403">U</text>
+    <circle cx="70" cy="134" r="12" fill="url(#dvGlow)"/>
+    <circle cx="70" cy="134" r="3.4" fill="#ffd27a"/>
+    <text x="70" y="168" text-anchor="middle" font-family="Bahnschrift,Segoe UI,Arial,sans-serif" font-weight="700" font-size="10.5" letter-spacing="3" fill="#8a7f72">URASiN</text>
+    <g stroke="#3e3832" stroke-width="2" stroke-linecap="round"><path d="M58 184h24"/><path d="M58 190h24"/></g>
+  </g>
+</svg>`;
+
 const K = window.URASIN_KART;
-const esc = s => String(s).replace(/([\;,:"])/g, '\$1');
+const esc = s => String(s).replace(/([\\;,:"])/g, '\\$1');
+document.getElementById('device').innerHTML = DEVICE_SVG;
 if (K && K.ap_ssid && K.ap_password) {
-  document.getElementById('qr').innerHTML = QR.svg('WIFI:T:WPA;S:' + esc(K.ap_ssid) + ';P:' + esc(K.ap_password) + ';;');
+  document.getElementById('qr').innerHTML = QR.art('WIFI:T:WPA;S:' + esc(K.ap_ssid) + ';P:' + esc(K.ap_password) + ';;');
   document.getElementById('ssid1').textContent = K.ap_ssid;
   document.getElementById('ssid2').textContent = K.ap_ssid;
   document.getElementById('pass').textContent = K.ap_password;

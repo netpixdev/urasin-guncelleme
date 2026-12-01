@@ -52,7 +52,7 @@ details input{width:100%;margin-top:8px;background:var(--raised);border:1px soli
     <button class="primary" id="share">Ekranı paylaş</button>
     <button id="stop" style="width:100%;margin-top:10px" hidden>Paylaşımı durdur</button>
     <video id="preview" muted playsinline hidden></video>
-    <div class="hint">Telefonda <b>urasin.local</b> adresini açıp PIN'le girince ekran gelir. Görüntü yalnızca ev ağında, doğrudan telefonuna gider.</div>
+    <div class="hint">Önce klavyede <b>Scroll Lock</b>'a bas, ışığı yansın (kurulumda başka tuş seçtiysen o tuşa). Sonra telefonda <b>urasin.local</b> adresini açıp PIN'le girince ekran gelir. Görüntü yalnızca ev ağında, doğrudan telefonuna gider.</div>
     <details>
       <summary>Bağlantı sorunu</summary>
       URASiN'e ulaşılamıyorsa telefonun gösterdiği adresi buraya yaz (örn. http://192.168.1.105):
@@ -71,7 +71,7 @@ addrInput.value = localStorage.getItem('urasin.addr') || new URLSearchParams(loc
 addrInput.onchange = () => { addrInput.value = addrInput.value.trim().replace(/\/+$/, ''); localStorage.setItem('urasin.addr', addrInput.value); };
 const base = () => addrInput.value.trim().replace(/\/+$/, '');
 
-let stream = null, timer = null, failCount = 0;
+let stream = null, timer = null, failCount = 0, polling = false;
 const peers = new Map();   // istek kimliği -> RTCPeerConnection
 
 function note(kind, html) { const n = $('#note'); n.hidden = !kind; if (kind) { n.className = 'msg ' + kind; n.innerHTML = html; } }
@@ -97,8 +97,14 @@ async function answerViewer(id, offerSdp) {
   const old = peers.get(id); if (old) old.close();
   const pc = new RTCPeerConnection({iceServers: []});
   peers.set(id, pc);
+  const drop = () => { pc.close(); if (peers.get(id) === pc) peers.delete(id); refreshState(); };
+  let grace = null;
   pc.onconnectionstatechange = () => {
-    if (['failed', 'closed', 'disconnected'].includes(pc.connectionState)) { pc.close(); if (peers.get(id) === pc) peers.delete(id); }
+    const st = pc.connectionState;
+    clearTimeout(grace);
+    if (st === 'failed' || st === 'closed') drop();
+    // 'disconnected' çoğu zaman Wi-Fi'ın bir anlık takılmasıdır ve kendiliğinden düzelir: hemen kapatma
+    else if (st === 'disconnected') grace = setTimeout(() => { if (pc.connectionState !== 'connected') drop(); }, 15000);
     refreshState();
   };
   const track = stream.getVideoTracks()[0];
@@ -116,11 +122,13 @@ async function answerViewer(id, offerSdp) {
 }
 
 async function poll() {
-  if (!stream) return;
+  if (!stream || polling) return;          // önceki sorgu bitmeden yenisini gönderme (URASiN'i boğmasın)
+  polling = true;
   const s = stream.getVideoTracks()[0].getSettings();
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 4000);
   try {
     const r = await fetch(base() + '/api/rtc/poll?k=' + encodeURIComponent(KEY) + '&w=' + (s.width || 0) + '&h=' + (s.height || 0) +
-      '&s=' + encodeURIComponent(s.displaySurface || ''), {cache: 'no-store'});
+      '&s=' + encodeURIComponent(s.displaySurface || ''), {cache: 'no-store', signal: ac.signal});
     if (r.status === 403) { note('bad', 'Eşleşme anahtarı uymuyor. Bu sayfayı URASiN\'in USB sürücüsünden aç.'); failCount = 3; refreshState(); return; }
     const d = await r.json();
     failCount = 0;
@@ -129,9 +137,22 @@ async function poll() {
   } catch (e) {
     failCount++;
     if (failCount === 3) note('bad', 'URASiN\'e ulaşılamıyor. URASiN takılı mı, telefondan kontrol açık mı (Scroll Lock)? Gerekirse aşağıdaki “Bağlantı sorunu” bölümüne adres yaz.');
-  }
+  } finally { clearTimeout(to); polling = false; }
   refreshState();
 }
+
+// Sayfa küçültülünce tarayıcı normal zamanlayıcıları yavaşlatır; URASiN de yayını bitti sanıp görüntüyü keser.
+// Arka planda çalışan bir "worker" zamanlayıcısı yavaşlamaz. Açılamazsa normal zamanlayıcıya dönülür.
+let tickWorker = null;
+function startTicker() {
+  try {
+    const src = 'setInterval(function(){postMessage(0)},1000)';
+    tickWorker = new Worker(URL.createObjectURL(new Blob([src], {type: 'text/javascript'})));
+    tickWorker.onmessage = poll;
+    tickWorker.onerror = () => { stopTicker(); timer = setInterval(poll, 1000); };
+  } catch { tickWorker = null; timer = setInterval(poll, 1000); }
+}
+function stopTicker() { if (tickWorker) { tickWorker.terminate(); tickWorker = null; } clearInterval(timer); timer = null; }
 
 function testStream() {   // geliştirme: hareketli deneme görüntüsü
   const c = document.createElement('canvas'); c.width = 1280; c.height = 720;
@@ -165,11 +186,11 @@ async function share() {
   $('#preview').srcObject = stream; $('#preview').hidden = false; $('#preview').play().catch(() => {});
   $('#share').hidden = true; $('#stop').hidden = false;
   failCount = 0; refreshState();
-  poll(); timer = setInterval(poll, 1000);
+  poll(); startTicker();
 }
 
 function stop() {
-  clearInterval(timer); timer = null;
+  stopTicker();
   peers.forEach(pc => pc.close()); peers.clear();
   if (stream) stream.getTracks().forEach(t => t.stop());
   stream = null;

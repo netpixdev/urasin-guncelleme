@@ -39,6 +39,7 @@ button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--lin
 button.link{background:none;border:0;color:var(--acc);padding:6px 0;font-size:14px}
 button.small{padding:7px 10px;font-size:13px}
 .pin{font-family:ui-monospace,Consolas,monospace;letter-spacing:8px;font-size:24px;text-align:center}
+.pin::placeholder{letter-spacing:1px;font-size:15px}
 .hint{font-size:13px;color:var(--dim);margin-top:6px;line-height:1.45}
 .profs{display:grid;gap:6px}
 .prof{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--raised);cursor:pointer}
@@ -85,12 +86,12 @@ button.small{padding:7px 10px;font-size:13px}
   </section>
 
   <section class="card">
-    <h2><i>2</i>Telefon PIN'i</h2>
+    <h2><i>2</i>Kendi PIN'ini belirle</h2>
     <div class="row">
-      <input id="pin" class="pin" inputmode="numeric" maxlength="6" autocomplete="off">
-      <button id="genPin" type="button">Yeni</button>
+      <input id="pin" class="pin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6 rakam">
+      <button id="genPin" type="button">Rastgele</button>
     </div>
-    <div class="hint">Telefondan bilgisayarı kontrol ederken bu 6 rakam istenir. Bir yere not et.</div>
+    <div class="hint" id="pinHint">Telefondan URASiN'e her girişte bu 6 rakam istenir. <b>Unutmayacağın bir sayı seç</b> ve bir yere not et.</div>
   </section>
 
   <section class="card">
@@ -117,7 +118,8 @@ button.small{padding:7px 10px;font-size:13px}
   <ol>
     <li id="doneStep1">Telefonun Wi-Fi'ını <b id="doneSsid"></b> ağına geri al.</li>
     <li id="doneStep2"></li>
-    <li>Aşağıdaki adresi aç ve PIN'i gir.</li>
+    <li>Ekranı telefonda görmek için bilgisayarda URASiN sürücüsündeki <b>URASiN Görüntü</b>'yü aç, <b>Ekranı paylaş</b>'a bas ve tüm ekranı seç.</li>
+    <li>Telefonda aşağıdaki adresi aç ve PIN'i gir.</li>
   </ol>
   <a class="addr" href="http://urasin.local">urasin.local</a>
   <div class="hint">PIN</div>
@@ -132,7 +134,7 @@ button.small{padding:7px 10px;font-size:13px}
 const $ = s => document.querySelector(s);
 const KEY = {CAPS_LOCK: 'Caps Lock', NUM_LOCK: 'Num Lock', SCROLL_LOCK: 'Scroll Lock'};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-let nets = [], chosen = null, active = null, manual = false, savedSsid = '', hasPass = false, mode = 'ap';
+let nets = [], chosen = null, active = null, manual = false, savedSsid = '', hasPass = false, mode = 'ap', pinSet = false;
 // Ev agindan (Ayarlar) acildiysa telefonun giris anahtari gerekir; kurulum aginda gerekmez
 const TOK = localStorage.getItem('urasin.pico.tok') || '';
 const api = (path, opt = {}) => fetch(path, Object.assign({}, opt, {headers: Object.assign({'X-Token': TOK}, opt.headers || {})}));
@@ -202,7 +204,13 @@ async function load() {
       chosen = nets.find(n => n.ssid === d.ssid) || null;
       if (!chosen) { manual = true; $('#manual').hidden = false; $('#ssid').value = d.ssid; }
     }
-    $('#pin').value = d.pin || newPin();
+    // PIN kendiliginden doldurulmaz: musteri kendisi yazar (yoksa bilmedigi bir PIN kaydedilirdi)
+    pinSet = !!d.pin_set;
+    $('#pin').value = '';
+    if (pinSet) {
+      $('#pin').placeholder = 'değiştirme';
+      $('#pinHint').innerHTML = 'Bir PIN zaten belirlenmiş. <b>Yeni bir PIN yaz</b> ya da değiştirmeyeceksen boş bırak.';
+    }
     active = d.active;
     $('#layout').value = d.layout === 'us' ? 'us' : 'tr-q';
     if (chosen) $('#passBox').hidden = !!chosen.open;
@@ -233,17 +241,18 @@ $('#save').onclick = async () => {
   const keep = hasPass && ssid === savedSsid && !pass;
   if (!ssid) return err('Önce ev Wi-Fi ağını seç.');
   if (!open && !keep && pass.length < 8) return err('Wi-Fi şifresini yaz (en az 8 karakter).');
-  if (!/^\d{6}$/.test(pin)) return err('PIN tam 6 rakam olmalı.');
+  if (!pin && !pinSet) { $('#pin').focus(); return err('Telefondan girerken kullanacağın 6 haneli PIN\'i yaz.'); }
+  if (pin && !/^\d{6}$/.test(pin)) return err('PIN tam 6 rakam olmalı.');
   const b = $('#save'); b.disabled = true; b.textContent = 'Kaydediliyor…';
   try {
     const r = await (await api('/api/setup/save', {method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({ssid, password: pass, pin, active, layout: $('#layout').value, remote_key: rk()})})).json();
     if (!r.ok) throw new Error(r.error || 'Kaydedilemedi');
-    $('#doneSsid').textContent = ssid; $('#donePin').textContent = pin;
+    $('#doneSsid').textContent = ssid; $('#donePin').textContent = pin || 'değişmedi';
     $('#doneStep1').hidden = mode === 'ev';
-    $('#doneStep2').textContent = {
-      SCROLL_LOCK: 'Bilgisayarda Scroll Lock\'u aç. URASiN\'in ışığı sabit yanınca hazır.',
-      NUM_LOCK: 'Bilgisayarda Num Lock\'u aç. URASiN\'in ışığı sabit yanınca hazır.',
+    $('#doneStep2').innerHTML = {
+      SCROLL_LOCK: 'Bilgisayarın klavyesinde <b>Scroll Lock</b>\'a bas, ışığı yansın. Kapalıyken telefondan bağlanılmaz. URASiN\'in ışığı sabit yanınca hazır.',
+      NUM_LOCK: 'Bilgisayarın klavyesinde <b>Num Lock</b>\'a bas, ışığı yansın. Kapalıyken telefondan bağlanılmaz. URASiN\'in ışığı sabit yanınca hazır.',
       ALWAYS: 'URASiN\'in ışığı sabit yanınca hazır.'}[rk()];
     if (mode === 'ev') { $('#done .lead').textContent = 'URASiN yeniden başlıyor, birkaç saniye sonra hazır.'; localStorage.removeItem('urasin.pico.tok'); }
     $('#form').hidden = true; $('#bar').hidden = true; $('#done').hidden = false; scrollTo(0, 0);
