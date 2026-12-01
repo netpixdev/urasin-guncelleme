@@ -1,0 +1,72 @@
+{
+ "urun": "URASiN",
+ "surum": "1.0.1",
+ "tarih": "2026-12-01",
+ "notlar": "İlk yayın.",
+ "dosyalar": [
+  {
+   "yol": "boot.py",
+   "sha256": "a984853682387d29454da51dd67aade300113d8399f77204e93a97b639da3a4d",
+   "boyut": 5802
+  },
+  {
+   "yol": "code.py",
+   "sha256": "8a209dacbef9b072e2731fa6e09d64fe1c19be62dda96109c48d64072a9cb0f6",
+   "boyut": 156
+  },
+  {
+   "yol": "lib/urasin_app.mpy",
+   "sha256": "6a2866dfd79f4da980ff0cf0c8550f4de39f824796ad9c9b8e6c631a4f010f27",
+   "boyut": 17273
+  },
+  {
+   "yol": "lib/urasin_core.mpy",
+   "sha256": "9a6a1985cce2467c0493de3d6280fb756bc3184ccbf858779cba73670c5a0612",
+   "boyut": 17807
+  },
+  {
+   "yol": "lib/urasin_update.mpy",
+   "sha256": "8108bc92d3463b47a81ffae0c016a7701643d483644994728d8621836eea9e79",
+   "boyut": 6934
+  },
+  {
+   "yol": "www/phone.html",
+   "sha256": "968a55b2e39287077f0a7df14898624510d36edf92d70cffc724b6be858ce9b3",
+   "boyut": 32852
+  },
+  {
+   "yol": "www/setup.html",
+   "sha256": "13198518629751b95d6591a3293f672e90c2623b35b511a97a2d65ea5ba874b3",
+   "boyut": 15547
+  },
+  {
+   "yol": "URASiN Görüntü.html",
+   "sha256": "d0198a250dcaaf214452fe8924ad7eb69688a7285882d2428125851b6981e297",
+   "boyut": 10350
+  },
+  {
+   "yol": "URASIN Kurulum.html",
+   "sha256": "6790b2231d78afed75c02c1126862a4f92ae303af7fc22854c3179a42595f9c8",
+   "boyut": 18988
+  },
+  {
+   "yol": "URASIN Kurulum.exe",
+   "sha256": "a6cd2e81425f13217f867070a61f68144007ed62f036d626bbcb2630a9842f39",
+   "boyut": 13824
+  },
+  {
+   "yol": "URASIN/macros.json",
+   "sha256": "1ae8aa24f2454a3d5ac7bbe2b008913cc75d06e0126e7d5276291cb0fcbf0de2",
+   "boyut": 7818
+  }
+ ],
+ "sil": [
+  "urasin_core.py",
+  "urasin_update.py",
+  "urasin_app.py",
+  "urasin_core.mpy",
+  "urasin_update.mpy",
+  "urasin_app.mpy"
+ ],
+ "adres": "https://raw.githubusercontent.com/netpixdev/urasin-guncelleme/main/"
+}

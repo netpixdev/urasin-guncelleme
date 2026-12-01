@@ -1,0 +1,316 @@
+{
+  "active": "assassin",
+  "profiles": [
+    {
+      "id": "assassin",
+      "name": "Assassin PK",
+      "macros": [
+        {
+          "id": "assassin_minor",
+          "name": "Assassin PK",
+          "trigger": "CAPS_LOCK",
+          "enabled": true,
+          "repeat": 0,
+          "hold": 0,
+          "cycle": 0,
+          "note": "Lightfeet hep acik (1). Minor 0.1 sn'de bir (0), 19 minor = 1900 MP, sonra 1 mana potu (9, 1920 MP).",
+          "steps": [
+            {
+              "type": "key",
+              "keys": "0",
+              "times": 19,
+              "after": 100
+            },
+            {
+              "type": "key",
+              "keys": "9",
+              "times": 1,
+              "after": 20
+            }
+          ],
+          "timers": [
+            {
+              "keys": "1",
+              "every": 10300
+            }
+          ]
+        }
+      ],
+      "bar": {
+        "0": "Minor",
+        "1": "Lightfeet",
+        "9": "Mana potu"
+      },
+      "icons": {
+        "0": "minor.png",
+        "1": "lightfeet.png",
+        "9": "mana_potu.png"
+      }
+    },
+    {
+      "id": "assassin_farm",
+      "name": "Assassin Farm",
+      "bar": {
+        "0": "Minor",
+        "1": "Lightfeet",
+        "2": "Spike",
+        "3": "Thrust",
+        "4": "Bloody Beast",
+        "5": "Pierce",
+        "6": "Stab 2",
+        "7": "Bıçak fırlatma",
+        "8": "Safety",
+        "9": "Mana potu",
+        "2:1": "Lightfeet",
+        "2:9": "Mana potu",
+        "2:0": "Minor",
+        "2:2": "Cut",
+        "2:3": "Shock",
+        "2:4": "Jab",
+        "2:5": "Stab",
+        "2:6": "Bıçak fırlatma",
+        "2:8": "Evade",
+        "2:7": "Can potu"
+      },
+      "icons": {
+        "0": "minor.png",
+        "1": "lightfeet.png",
+        "2": "spike.png",
+        "3": "thrust.png",
+        "4": "bloody_beast.png",
+        "5": "pierce.png",
+        "6": "stab_2.png",
+        "7": "bicak_firlatma.png",
+        "8": "safety.png",
+        "9": "mana_potu.png",
+        "2:1": "lightfeet.png",
+        "2:9": "mana_potu.png",
+        "2:0": "minor.png",
+        "2:2": "cut.png",
+        "2:3": "shock.png",
+        "2:4": "jab.png",
+        "2:5": "stab.png",
+        "2:6": "bicak_firlatma.png",
+        "2:8": "evade.png",
+        "2:7": "can_potu.png"
+      },
+      "macros": [
+        {
+          "id": "assassin_farm_rot",
+          "name": "Assassin Farm",
+          "type": "rotation",
+          "trigger": "CAPS_LOCK",
+          "enabled": true,
+          "hold": 10,
+          "repeat": 0,
+          "cycle": 0,
+          "steps": [],
+          "timers": [],
+          "pre": [
+            "R",
+            "R"
+          ],
+          "gap": 200,
+          "filler": {
+            "keys": "R",
+            "every": 150
+          },
+          "skills": [
+            {
+              "keys": "2",
+              "page": 1,
+              "cd": 11300,
+              "mana": 100
+            },
+            {
+              "keys": "3",
+              "page": 1,
+              "cd": 10300,
+              "mana": 50
+            },
+            {
+              "keys": "4",
+              "page": 1,
+              "cd": 5300,
+              "mana": 100
+            },
+            {
+              "keys": "5",
+              "page": 1,
+              "cd": 10300,
+              "mana": 20
+            },
+            {
+              "keys": "6",
+              "page": 1,
+              "cd": 5300,
+              "mana": 5
+            },
+            {
+              "keys": "7",
+              "page": 1,
+              "cd": 10100,
+              "mana": 350
+            },
+            {
+              "keys": "2",
+              "page": 2,
+              "cd": 5300,
+              "mana": 50
+            },
+            {
+              "keys": "3",
+              "page": 2,
+              "cd": 5300,
+              "mana": 20
+            },
+            {
+              "keys": "4",
+              "page": 2,
+              "cd": 5300,
+              "mana": 10
+            },
+            {
+              "keys": "5",
+              "page": 2,
+              "cd": 5300,
+              "mana": 5
+            },
+            {
+              "keys": "8",
+              "page": 1,
+              "cd": 30100,
+              "mana": 80,
+              "when": "SCROLL_LOCK",
+              "dur": 15100
+            },
+            {
+              "keys": "8",
+              "page": 2,
+              "cd": 30100,
+              "mana": 40,
+              "when": "SCROLL_LOCK",
+              "dur": 15100
+            }
+          ],
+          "note": "R, R, skill; her skill kendi bekleme suresiyle, sirayla. Skill hazir degilken R ile vurur.",
+          "unless": "NUM_LOCK"
+        },
+        {
+          "id": "farm_minor",
+          "name": "Minor kombosu",
+          "trigger": "CAPS_LOCK",
+          "enabled": true,
+          "repeat": 0,
+          "hold": 0,
+          "cycle": 0,
+          "note": "Lightfeet hep acik (1). Minor 0.1 sn'de bir (0), 19 minor = 1900 MP, sonra 1 mana potu (9, 1920 MP).",
+          "steps": [
+            {
+              "type": "key",
+              "keys": "0",
+              "times": 17,
+              "after": 100
+            },
+            {
+              "type": "key",
+              "keys": "9",
+              "times": 1,
+              "after": 20
+            }
+          ],
+          "timers": [
+            {
+              "keys": "1",
+              "every": 10300
+            }
+          ],
+          "unless": "NUM_LOCK"
+        },
+        {
+          "id": "farm_turbo",
+          "name": "Turbo",
+          "trigger": "CAPS_LOCK",
+          "when": "NUM_LOCK",
+          "enabled": true,
+          "hold": 0,
+          "repeat": 0,
+          "cycle": 0,
+          "timers": [
+            {
+              "keys": "1",
+              "every": 10300
+            }
+          ],
+          "enter": [
+            "F2"
+          ],
+          "note": "Num Lock acikken: F2'ye gecer, minor (0) ve can potu (7) spamlar; Lightfeet acik kalir. Skiller ve mana potu durur.",
+          "steps": [
+            {
+              "type": "key",
+              "keys": "0",
+              "times": 1,
+              "after": 50
+            },
+            {
+              "type": "key",
+              "keys": "7",
+              "times": 1,
+              "after": 50
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warrior",
+      "name": "Warrior",
+      "macros": [
+        {
+          "id": "warrior_rr",
+          "name": "Warrior RR Skill",
+          "trigger": "CAPS_LOCK",
+          "enabled": true,
+          "repeat": 0,
+          "hold": 5,
+          "cycle": 800,
+          "note": "R, R, skill art arda (beklemesiz), sonra skill hazir olana kadar R ile vurur; tur = skill bekleme suresi (0.8 sn)",
+          "steps": [
+            {
+              "type": "key",
+              "keys": "R",
+              "times": 1,
+              "after": 0
+            },
+            {
+              "type": "key",
+              "keys": "R",
+              "times": 1,
+              "after": 0
+            },
+            {
+              "type": "key",
+              "keys": "3",
+              "times": 1,
+              "after": 0
+            },
+            {
+              "type": "key",
+              "keys": "R",
+              "fill": true,
+              "after": 50
+            }
+          ],
+          "timers": []
+        }
+      ],
+      "bar": {
+        "3": "Cry Echo"
+      },
+      "icons": {
+        "3": "cry_echo.png"
+      }
+    }
+  ]
+}

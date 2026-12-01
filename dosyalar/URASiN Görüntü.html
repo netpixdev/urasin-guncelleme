@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>URASiN Görüntü</title>
+<!--
+  Kurulumsuz ekran yayını. URASiN'in USB sürücüsünde durur; Edge veya Chrome ile açılır.
+  Tarayıcının kendi ekran paylaşımını kullanır; görüntü ev ağında doğrudan telefona gider (WebRTC).
+  URASiN yalnızca iki tarafı tanıştırır. Eşleşme anahtarı URASIN/yayin.js dosyasındadır: bu dosyayı
+  yalnızca URASiN'in takılı olduğu bilgisayar okuyabilir.
+-->
+<script src="URASIN/yayin.js"></script>
+<style>
+:root{--bg:#0b0a09;--panel:#151412;--raised:#211f1c;--line:#34302b;--text:#ece7df;--muted:#9a9388;--dim:#6f695f;
+  --acc:#ffb224;--acc-ink:#1c1403;--ok:#4cc38a;--bad:#e5484d;
+  --head:"Bahnschrift","Segoe UI Semibold",system-ui,sans-serif;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#2a2113 0%,var(--bg) 60%) fixed;color:var(--text);min-height:100vh}
+main{max-width:620px;margin:0 auto;padding:44px 20px 60px}
+.logo{font-family:var(--head);font-weight:700;font-size:28px;letter-spacing:5px;display:flex;align-items:center;gap:12px}
+.logo b{width:40px;height:40px;border-radius:10px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font-size:22px;letter-spacing:0;border-bottom:4px solid #c98a12}
+.logo span{font-size:13px;letter-spacing:3px;color:var(--muted);font-weight:600;margin-left:4px}
+.lead{color:var(--muted);line-height:1.55;margin:14px 0 26px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 16px}
+.status{display:flex;align-items:center;gap:12px;font-size:17px;margin-bottom:18px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--dim);flex:none}
+.dot.on{background:var(--ok);box-shadow:0 0 12px #4cc38a99}
+.dot.bad{background:var(--bad)}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:var(--raised);color:var(--text);padding:12px 18px;font-size:15px}
+button.primary{background:var(--acc);color:var(--acc-ink);border:0;border-bottom:3px solid #c98a12;font-weight:700;font-family:var(--head);letter-spacing:1px;font-size:18px;padding:16px;width:100%}
+button:disabled{opacity:.5;cursor:default}
+.hint{font-size:14px;color:var(--muted);line-height:1.55;margin-top:14px}
+.msg{border-radius:12px;padding:13px 15px;margin:0 0 16px;line-height:1.5;font-size:15px}
+.msg.bad{background:#2a1314;border:1px solid #5c2326;color:#ffb3b5}
+.msg.info{background:#1d1a14;border:1px solid #4a3c1c;color:#f3d9a4}
+video{width:100%;border-radius:10px;background:#000;margin-top:16px;display:block}
+details{margin-top:14px;color:var(--muted);font-size:14px}
+details input{width:100%;margin-top:8px;background:var(--raised);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;padding:10px 12px}
+</style>
+</head>
+<body>
+<main>
+  <div class="logo"><b>U</b>URASiN <span>GÖRÜNTÜ</span></div>
+  <p class="lead">Bilgisayarının ekranını telefonda görmek için “Ekranı paylaş”a bas ve <b>tüm ekranı</b> seç. Bu sayfa açık kaldıkça yayın sürer; küçültebilirsin.</p>
+
+  <div id="note" class="msg" hidden></div>
+
+  <section class="card">
+    <div class="status"><span class="dot" id="dot"></span><span id="state">Paylaşım kapalı</span></div>
+    <button class="primary" id="share">Ekranı paylaş</button>
+    <button id="stop" style="width:100%;margin-top:10px" hidden>Paylaşımı durdur</button>
+    <video id="preview" muted playsinline hidden></video>
+    <div class="hint">Telefonda <b>urasin.local</b> adresini açıp PIN'le girince ekran gelir. Görüntü yalnızca ev ağında, doğrudan telefonuna gider.</div>
+    <details>
+      <summary>Bağlantı sorunu</summary>
+      URASiN'e ulaşılamıyorsa telefonun gösterdiği adresi buraya yaz (örn. http://192.168.1.105):
+      <input id="addr" spellcheck="false">
+    </details>
+  </section>
+</main>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const KEY = (window.URASIN_YAYIN || {}).key || '';
+const TEST = new URLSearchParams(location.search).has('test');   // geliştirme: ekran yerine deneme görüntüsü
+const addrInput = $('#addr');
+addrInput.value = localStorage.getItem('urasin.addr') || new URLSearchParams(location.search).get('adres') || 'http://urasin.local';
+addrInput.onchange = () => { addrInput.value = addrInput.value.trim().replace(/\/+$/, ''); localStorage.setItem('urasin.addr', addrInput.value); };
+const base = () => addrInput.value.trim().replace(/\/+$/, '');
+
+let stream = null, timer = null, failCount = 0;
+const peers = new Map();   // istek kimliği -> RTCPeerConnection
+
+function note(kind, html) { const n = $('#note'); n.hidden = !kind; if (kind) { n.className = 'msg ' + kind; n.innerHTML = html; } }
+function setState(text, cls) { $('#state').textContent = text; $('#dot').className = 'dot' + (cls ? ' ' + cls : ''); }
+
+function viewers() { let n = 0; peers.forEach(pc => { if (pc.connectionState === 'connected') n++; }); return n; }
+function refreshState() {
+  if (!stream) return setState('Paylaşım kapalı');
+  if (failCount >= 3) return setState('URASiN\'e ulaşılamıyor', 'bad');
+  const n = viewers();
+  setState(n ? (n === 1 ? 'Telefon izliyor' : n + ' telefon izliyor') : 'Paylaşılıyor · telefon bekleniyor', 'on');
+}
+
+function iceDone(pc, ms) {
+  return new Promise(res => {
+    if (pc.iceGatheringState === 'complete') return res();
+    const t = setTimeout(res, ms);
+    pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } });
+  });
+}
+
+async function answerViewer(id, offerSdp) {
+  const old = peers.get(id); if (old) old.close();
+  const pc = new RTCPeerConnection({iceServers: []});
+  peers.set(id, pc);
+  pc.onconnectionstatechange = () => {
+    if (['failed', 'closed', 'disconnected'].includes(pc.connectionState)) { pc.close(); if (peers.get(id) === pc) peers.delete(id); }
+    refreshState();
+  };
+  const track = stream.getVideoTracks()[0];
+  const sender = pc.addTrack(track, stream);
+  await pc.setRemoteDescription({type: 'offer', sdp: offerSdp});
+  try {   // net görüntü, makul bant genişliği
+    const p = sender.getParameters(); p.encodings = p.encodings && p.encodings.length ? p.encodings : [{}];
+    p.encodings[0].maxBitrate = 4000000; p.degradationPreference = 'maintain-resolution';
+    await sender.setParameters(p);
+  } catch {}
+  await pc.setLocalDescription(await pc.createAnswer());
+  await iceDone(pc, 2500);
+  await fetch(base() + '/api/rtc/answer?k=' + encodeURIComponent(KEY) + '&id=' + encodeURIComponent(id),
+    {method: 'POST', body: pc.localDescription.sdp});
+}
+
+async function poll() {
+  if (!stream) return;
+  const s = stream.getVideoTracks()[0].getSettings();
+  try {
+    const r = await fetch(base() + '/api/rtc/poll?k=' + encodeURIComponent(KEY) + '&w=' + (s.width || 0) + '&h=' + (s.height || 0) +
+      '&s=' + encodeURIComponent(s.displaySurface || ''), {cache: 'no-store'});
+    if (r.status === 403) { note('bad', 'Eşleşme anahtarı uymuyor. Bu sayfayı URASiN\'in USB sürücüsünden aç.'); failCount = 3; refreshState(); return; }
+    const d = await r.json();
+    failCount = 0;
+    if ($('#note').textContent.startsWith('URASiN\'e ulaşılamıyor')) note();
+    for (const v of d.views || []) answerViewer(v.id, v.sdp).catch(e => console.warn('yanıt verilemedi', e));
+  } catch (e) {
+    failCount++;
+    if (failCount === 3) note('bad', 'URASiN\'e ulaşılamıyor. URASiN takılı mı, telefondan kontrol açık mı (Scroll Lock)? Gerekirse aşağıdaki “Bağlantı sorunu” bölümüne adres yaz.');
+  }
+  refreshState();
+}
+
+function testStream() {   // geliştirme: hareketli deneme görüntüsü
+  const c = document.createElement('canvas'); c.width = 1280; c.height = 720;
+  const g = c.getContext('2d'); let f = 0;
+  setInterval(() => { f++; g.fillStyle = '#1b2a3a'; g.fillRect(0, 0, 1280, 720); g.fillStyle = '#ffb224'; g.fillRect((f * 8) % 1280, 300, 120, 120);
+    g.fillStyle = '#fff'; g.font = '48px sans-serif'; g.fillText('URASiN deneme ' + f, 40, 80); }, 33);
+  return c.captureStream(30);
+}
+
+async function share() {
+  note();
+  if (!KEY) { note('bad', 'Bu sayfa URASiN\'in USB sürücüsünden açılmalı (eşleşme dosyası bulunamadı).'); return; }
+  if (!TEST && !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)) {
+    note('bad', 'Bu tarayıcı ekran paylaşamıyor. Sayfayı <b>Microsoft Edge</b> veya <b>Google Chrome</b> ile aç.'); return;
+  }
+  try {
+    stream = TEST ? testStream() : await navigator.mediaDevices.getDisplayMedia({
+      video: {displaySurface: 'monitor', frameRate: {ideal: 30, max: 30}}, audio: false,
+      selfBrowserSurface: 'exclude', surfaceSwitching: 'include', monitorTypeSurfaces: 'include'});
+  } catch (e) {
+    if (e.name !== 'NotAllowedError') note('bad', 'Paylaşım başlatılamadı: ' + (e.message || e));
+    return;
+  }
+  const track = stream.getVideoTracks()[0];
+  try { track.contentHint = 'detail'; } catch {}
+  const surf = track.getSettings().displaySurface;
+  if (!TEST && surf && surf !== 'monitor') {
+    note('info', 'Yalnızca bir pencere paylaşılıyor. Telefondan doğru yere tıklamak için durdurup <b>tüm ekranı</b> (ana ekranı) seç.');
+  }
+  track.addEventListener('ended', stop);
+  $('#preview').srcObject = stream; $('#preview').hidden = false; $('#preview').play().catch(() => {});
+  $('#share').hidden = true; $('#stop').hidden = false;
+  failCount = 0; refreshState();
+  poll(); timer = setInterval(poll, 1000);
+}
+
+function stop() {
+  clearInterval(timer); timer = null;
+  peers.forEach(pc => pc.close()); peers.clear();
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null;
+  $('#preview').hidden = true; $('#preview').srcObject = null;
+  $('#share').hidden = false; $('#stop').hidden = true;
+  refreshState();
+}
+
+$('#share').onclick = share;
+$('#stop').onclick = stop;
+window.addEventListener('beforeunload', e => { if (stream) { e.preventDefault(); e.returnValue = ''; } });
+if (!KEY) note('bad', 'Bu sayfa URASiN\'in USB sürücüsünden açılmalı (eşleşme dosyası bulunamadı).');
+</script>
+</body>
+</html>

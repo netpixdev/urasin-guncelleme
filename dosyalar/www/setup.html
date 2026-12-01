@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0a09">
+<title>URASiN Kurulum</title>
+<!-- Telefonla kurulum: Pico kendi Wi-Fi agini actiginda (kurulum modu) telefonda bu sayfa acilir. -->
+<style>
+:root{--bg:#0b0a09;--panel:#161513;--raised:#22201c;--line:#36322c;--text:#ece7df;--muted:#9a9388;--dim:#6f695f;
+  --acc:#ffb224;--acc-ink:#1c1403;--ok:#4cc38a;--bad:#e5484d;
+  --head:"Bahnschrift","Segoe UI Semibold",system-ui,sans-serif;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:22px 16px calc(110px + env(safe-area-inset-bottom))}
+.logo{font-family:var(--head);font-weight:700;font-size:24px;letter-spacing:4px;display:flex;align-items:center;gap:10px}
+.logo b{width:34px;height:34px;border-radius:9px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font-size:19px;letter-spacing:0;border-bottom:3px solid #c98a12}
+.logo span{font-size:11px;letter-spacing:2.5px;color:var(--muted);margin-left:2px}
+.lead{color:var(--muted);line-height:1.5;margin:12px 0 18px;font-size:15px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 12px}
+.card h2{margin:0 0 12px;font-family:var(--head);font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--acc);display:flex;align-items:center;gap:8px}
+.card h2 i{font-style:normal;width:20px;height:20px;border-radius:50%;border:1px solid #6b5220;display:grid;place-items:center;font-size:11px;letter-spacing:0}
+.card h2 .sp{flex:1}
+.nets{display:grid;gap:6px}
+.net{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:12px;background:var(--raised);border:1px solid var(--line);font-size:16px;cursor:pointer;text-align:left;width:100%;color:var(--text)}
+.net.on{border-color:var(--acc);background:#2a2214}
+.net .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.net small{color:var(--dim);font-size:12px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:14px}
+.bars i{width:3px;background:var(--dim);border-radius:1px}
+.bars i.f{background:var(--text)}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+input,select{width:100%;background:var(--raised);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;font-size:17px;padding:13px 14px;outline:none}
+input:focus,select:focus{border-color:var(--acc)}
+.row{display:flex;gap:8px}
+.row input{flex:1;min-width:0}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--raised);color:var(--text);padding:12px 14px;font-size:15px;white-space:nowrap}
+button.link{background:none;border:0;color:var(--acc);padding:6px 0;font-size:14px}
+button.small{padding:7px 10px;font-size:13px}
+.pin{font-family:ui-monospace,Consolas,monospace;letter-spacing:8px;font-size:24px;text-align:center}
+.hint{font-size:13px;color:var(--dim);margin-top:6px;line-height:1.45}
+.profs{display:grid;gap:6px}
+.prof{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--raised);cursor:pointer}
+.prof.on{border-color:var(--acc);background:#2a2214}
+.prof input{width:auto;margin:3px 0 0;accent-color:var(--acc)}
+.prof b{display:block}
+.prof small{color:var(--muted);display:block;margin-top:2px;line-height:1.4}
+.msg{border-radius:12px;padding:12px 14px;margin:0 0 12px;line-height:1.45;font-size:15px}
+.msg.bad{background:#2a1314;border:1px solid #5c2326;color:#ffb3b5}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#0b0a09ee;backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.bar button{width:100%;max-width:520px;display:block;margin:0 auto}
+.primary{background:var(--acc);color:var(--acc-ink);border:0;border-bottom:3px solid #c98a12;font-weight:700;font-family:var(--head);letter-spacing:1px;font-size:17px;padding:15px}
+.primary:disabled{opacity:.55}
+.done{text-align:center;padding-top:30px}
+.done .ok{width:64px;height:64px;border-radius:50%;background:#123524;border:1px solid #23573c;color:var(--ok);display:grid;place-items:center;font-size:34px;margin:0 auto 14px}
+.done h1{font-family:var(--head);letter-spacing:1px;font-size:22px;margin:0 0 6px}
+.done ol{text-align:left;line-height:1.6;padding-left:22px;margin:18px 0}
+.big{font-family:ui-monospace,Consolas,monospace;font-size:34px;letter-spacing:10px;color:var(--acc);margin:6px 0 2px}
+.addr{display:block;background:var(--acc);color:var(--acc-ink);text-decoration:none;font-weight:700;font-family:var(--head);border-radius:12px;padding:14px;margin:8px 0;letter-spacing:.5px}
+</style>
+</head>
+<body>
+<main id="form">
+  <div class="logo"><b>U</b>URASiN <span>KURULUM</span></div>
+  <p class="lead">URASiN'i evdeki Wi-Fi'a bağlayalım. Bir kez yapman yeterli.</p>
+  <div id="err" class="msg bad" hidden></div>
+
+  <section class="card">
+    <h2><i>1</i>Ev WI-FI ağın<span class="sp"></span><button class="small" id="rescan" type="button">Yenile</button></h2>
+    <div class="nets" id="nets"><div class="hint">Ağlar aranıyor…</div></div>
+    <button class="link" id="manualBtn" type="button">Ağım listede yok, elle yazacağım</button>
+    <div id="manual" hidden>
+      <label for="ssid">Ağ adı (büyük/küçük harf önemli)</label>
+      <input id="ssid" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32">
+    </div>
+    <div id="passBox">
+      <label for="pass">Wi-Fi şifresi</label>
+      <div class="row">
+        <input id="pass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="63">
+        <button id="showPass" type="button">Göster</button>
+      </div>
+    </div>
+    <div class="hint">Adı “5G” ile biten ağlar listede çıkmaz, onları kullanamazsın.</div>
+  </section>
+
+  <section class="card">
+    <h2><i>2</i>Telefon PIN'i</h2>
+    <div class="row">
+      <input id="pin" class="pin" inputmode="numeric" maxlength="6" autocomplete="off">
+      <button id="genPin" type="button">Yeni</button>
+    </div>
+    <div class="hint">Telefondan bilgisayarı kontrol ederken bu 6 rakam istenir. Bir yere not et.</div>
+  </section>
+
+  <section class="card">
+    <h2><i>3</i>Telefondan kontrolü açan tuş</h2>
+    <div class="profs" id="rkBox">
+      <label class="prof"><input type="radio" name="rk" value="SCROLL_LOCK"><span><b>Scroll Lock</b><small>Scroll Lock'u açınca telefondan bağlanırsın, kapatınca bağlantı kesilir.</small></span></label>
+      <label class="prof"><input type="radio" name="rk" value="NUM_LOCK"><span><b>Num Lock</b><small>Aynısı, Num Lock ile. Num Lock'a bağlı makrolar bu seçenekte çalışmaz.</small></span></label>
+      <label class="prof"><input type="radio" name="rk" value="ALWAYS"><span><b>Tuş yok, hep açık</b><small>Klavyende Scroll Lock yoksa bunu seç. URASiN takılıyken telefondan her zaman bağlanabilirsin.</small></span></label>
+    </div>
+  </section>
+
+  <section class="card" id="profCard" hidden>
+    <h2><i>4</i>Makro profili</h2>
+    <div class="profs" id="profs"></div>
+    <label for="layout">Bilgisayarın klavye düzeni</label>
+    <select id="layout"><option value="tr-q">Türkçe Q</option><option value="us">İngilizce (US)</option></select>
+  </section>
+</main>
+
+<main id="done" class="done" hidden>
+  <div class="ok">✓</div>
+  <h1>Kaydedildi</h1>
+  <p class="lead" style="margin:0">URASiN şimdi ev Wi-Fi'ına bağlanıyor.</p>
+  <ol>
+    <li id="doneStep1">Telefonun Wi-Fi'ını <b id="doneSsid"></b> ağına geri al.</li>
+    <li id="doneStep2"></li>
+    <li>Aşağıdaki adresi aç ve PIN'i gir.</li>
+  </ol>
+  <a class="addr" href="http://urasin.local">urasin.local</a>
+  <div class="hint">PIN</div>
+  <div class="big" id="donePin"></div>
+  <p class="hint" style="margin-top:18px">Bağlantı olmazsa URASiN kurulum ağını yeniden açar. Tekrar bağlanınca sebebini burada görürsün.</p>
+</main>
+
+<div class="bar" id="bar"><button class="primary" id="save" type="button">Kaydet ve bağlan</button></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const KEY = {CAPS_LOCK: 'Caps Lock', NUM_LOCK: 'Num Lock', SCROLL_LOCK: 'Scroll Lock'};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+let nets = [], chosen = null, active = null, manual = false, savedSsid = '', hasPass = false, mode = 'ap';
+// Ev agindan (Ayarlar) acildiysa telefonun giris anahtari gerekir; kurulum aginda gerekmez
+const TOK = localStorage.getItem('urasin.pico.tok') || '';
+const api = (path, opt = {}) => fetch(path, Object.assign({}, opt, {headers: Object.assign({'X-Token': TOK}, opt.headers || {})}));
+const rk = () => (document.querySelector('input[name=rk]:checked') || {}).value || 'SCROLL_LOCK';
+function markRk(v) {
+  document.querySelectorAll('input[name=rk]').forEach(r => { r.checked = r.value === v; r.closest('.prof').classList.toggle('on', r.checked); });
+}
+const curSsid = () => manual ? $('#ssid').value.trim() : (chosen && chosen.ssid) || '';
+function passHint() {
+  const keep = hasPass && curSsid() === savedSsid;
+  $('#pass').placeholder = keep ? 'Kayıtlı (değiştirmeyeceksen boş bırak)' : '';
+}
+
+function err(t) { $('#err').hidden = !t; $('#err').textContent = t || ''; if (t) scrollTo({top: 0, behavior: 'smooth'}); }
+
+function bars(rssi) {
+  const n = rssi >= -55 ? 4 : rssi >= -67 ? 3 : rssi >= -78 ? 2 : 1;
+  return '<span class="bars">' + [5, 8, 11, 14].map((h, i) => '<i style="height:' + h + 'px" class="' + (i < n ? 'f' : '') + '"></i>').join('') + '</span>';
+}
+
+function renderNets() {
+  const box = $('#nets');
+  if (!nets.length) { box.innerHTML = '<div class="hint">Ağ bulunamadı. “Yenile”ye bas ya da adını elle yaz.</div>'; return; }
+  box.innerHTML = nets.map((n, i) =>
+    '<button type="button" class="net' + (!manual && chosen && chosen.ssid === n.ssid ? ' on' : '') + '" data-i="' + i + '">' + bars(n.rssi) +
+    '<span class="n">' + esc(n.ssid) + '</span>' + (n.open ? '<small>şifresiz</small>' : '<small>🔒</small>') + '</button>').join('');
+  box.querySelectorAll('.net').forEach(b => b.onclick = () => {
+    chosen = nets[+b.dataset.i]; manual = false; $('#manual').hidden = true;
+    $('#passBox').hidden = !!chosen.open; renderNets(); passHint();
+    if (!chosen.open) $('#pass').focus();
+  });
+}
+
+function renderProfiles(list) {
+  if (!list || !list.length) return;
+  $('#profCard').hidden = false;
+  const box = $('#profs');
+  box.innerHTML = list.map(p => '<label class="prof' + (p.id === active ? ' on' : '') + '"><input type="radio" name="p" value="' + esc(p.id) + '"' +
+    (p.id === active ? ' checked' : '') + '><span><b>' + esc(p.name) + '</b><small>' + esc(p.keys.map(k => (KEY[k[0]] || k[0]) + ': ' + k[1]).join(' · ') || 'Makro yok') + '</small></span></label>').join('');
+  box.querySelectorAll('input').forEach(r => r.onchange = () => {
+    active = r.value; box.querySelectorAll('.prof').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+  });
+}
+
+function newPin() { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1000000).padStart(6, '0'); }
+
+async function load() {
+  try {
+    const res = await api('/api/setup/info');
+    if (res.status === 401) {
+      err('Ayarlar için önce telefondan PIN ile giriş yap.');
+      $('#nets').innerHTML = '<a class="addr" href="/">Giriş sayfasına git</a>'; $('#bar').hidden = true;
+      return;
+    }
+    const d = await res.json();
+    mode = d.mode || 'ap';
+    if (mode === 'ev') {
+      document.title = 'URASiN Ayarlar';
+      $('.logo span').textContent = 'AYARLAR';
+      $('.lead').innerHTML = 'Wi-Fi, PIN ve profil ayarları. Kaydedince URASiN birkaç saniyeliğine yeniden başlar. <a href="/" style="color:var(--acc)">Geri dön</a>';
+    }
+    markRk(d.remote_key || 'SCROLL_LOCK');
+    nets = d.networks || [];
+    err(d.error || '');
+    savedSsid = d.ssid || ''; hasPass = !!d.has_password;
+    if (d.ssid) {
+      chosen = nets.find(n => n.ssid === d.ssid) || null;
+      if (!chosen) { manual = true; $('#manual').hidden = false; $('#ssid').value = d.ssid; }
+    }
+    $('#pin').value = d.pin || newPin();
+    active = d.active;
+    $('#layout').value = d.layout === 'us' ? 'us' : 'tr-q';
+    if (chosen) $('#passBox').hidden = !!chosen.open;
+    renderNets(); passHint();
+    renderProfiles(d.profiles);
+  } catch (e) {
+    err('URASiN\'e ulaşılamadı. Telefonun URASIN Wi-Fi ağına bağlı mı? Kontrol et, sonra sayfayı yenile.');
+  }
+}
+
+$('#rescan').onclick = async () => {
+  const b = $('#rescan'); b.disabled = true; b.textContent = 'Aranıyor…';
+  try { const d = await (await api('/api/setup/scan', {method: 'POST'})).json(); if (d.networks) nets = d.networks; renderNets(); }
+  catch {} finally { b.disabled = false; b.textContent = 'Yenile'; }
+};
+$('#manualBtn').onclick = () => { manual = true; chosen = null; $('#manual').hidden = false; $('#passBox').hidden = false; renderNets(); passHint(); $('#ssid').focus(); };
+$('#ssid').oninput = passHint;
+document.querySelectorAll('input[name=rk]').forEach(r => r.onchange = () => markRk(r.value));
+$('#showPass').onclick = () => { const p = $('#pass'); const s = p.type === 'password'; p.type = s ? 'text' : 'password'; $('#showPass').textContent = s ? 'Gizle' : 'Göster'; };
+$('#genPin').onclick = () => { $('#pin').value = newPin(); };
+$('#pin').oninput = () => { $('#pin').value = $('#pin').value.replace(/\D/g, '').slice(0, 6); };
+
+$('#save').onclick = async () => {
+  const ssid = curSsid();
+  const open = !manual && chosen && chosen.open;
+  const pass = open ? '' : $('#pass').value;
+  const pin = $('#pin').value;
+  const keep = hasPass && ssid === savedSsid && !pass;
+  if (!ssid) return err('Önce ev Wi-Fi ağını seç.');
+  if (!open && !keep && pass.length < 8) return err('Wi-Fi şifresini yaz (en az 8 karakter).');
+  if (!/^\d{6}$/.test(pin)) return err('PIN tam 6 rakam olmalı.');
+  const b = $('#save'); b.disabled = true; b.textContent = 'Kaydediliyor…';
+  try {
+    const r = await (await api('/api/setup/save', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ssid, password: pass, pin, active, layout: $('#layout').value, remote_key: rk()})})).json();
+    if (!r.ok) throw new Error(r.error || 'Kaydedilemedi');
+    $('#doneSsid').textContent = ssid; $('#donePin').textContent = pin;
+    $('#doneStep1').hidden = mode === 'ev';
+    $('#doneStep2').textContent = {
+      SCROLL_LOCK: 'Bilgisayarda Scroll Lock\'u aç. URASiN\'in ışığı sabit yanınca hazır.',
+      NUM_LOCK: 'Bilgisayarda Num Lock\'u aç. URASiN\'in ışığı sabit yanınca hazır.',
+      ALWAYS: 'URASiN\'in ışığı sabit yanınca hazır.'}[rk()];
+    if (mode === 'ev') { $('#done .lead').textContent = 'URASiN yeniden başlıyor, birkaç saniye sonra hazır.'; localStorage.removeItem('urasin.pico.tok'); }
+    $('#form').hidden = true; $('#bar').hidden = true; $('#done').hidden = false; scrollTo(0, 0);
+  } catch (e) {
+    err(e.message === 'Failed to fetch' ? 'URASiN\'e ulaşılamadı. Tekrar dene.' : e.message);
+  } finally { b.disabled = false; b.textContent = 'Kaydet ve bağlan'; }
+};
+
+load();
+</script>
+</body>
+</html>

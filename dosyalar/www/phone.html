@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#121110">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>URASiN</title>
+<style>
+:root{--bg:#0b0a09;--panel:#1a1917;--raised:#262420;--line:#3a3631;--text:#ece7df;--muted:#9a9388;--dim:#6f695f;
+  --acc:#ffb224;--acc-ink:#1c1403;--run:#4cc38a;--bad:#e5484d;
+  --head:"Bahnschrift","Segoe UI Semibold",system-ui,sans-serif;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:700}
+button.danger{background:#3a1a1c;border-color:#5c2326;color:#ffb3b5}
+input{font:inherit;color:var(--text);background:#11100f;border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:none;user-select:text;-webkit-user-select:text}
+input:focus{border-color:var(--acc)}
+svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* giriş */
+#login{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+.logo{font-family:var(--head);font-weight:700;font-size:30px;letter-spacing:5px;display:flex;align-items:center;gap:12px}
+.logo b{width:40px;height:40px;border-radius:10px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font-size:22px;letter-spacing:0;border-bottom:4px solid #c98a12}
+#pin{width:220px;text-align:center;font-size:30px;letter-spacing:12px;font-family:ui-monospace,Consolas,monospace;padding:12px 0 12px 12px}
+#loginErr{color:#ff9ea1;min-height:20px}
+.hint{color:var(--muted);font-size:14px;max-width:320px;line-height:1.5}
+
+/* ekran */
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#view{position:relative;flex:1;overflow:hidden;touch-action:none;background:#000}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#screen,#vid{display:block;pointer-events:none;-webkit-user-drag:none}
+#upd{position:absolute;top:calc(52px + env(safe-area-inset-top));left:8px;right:8px;z-index:6;background:#1a1917f2;border:1px solid #6b5220;border-radius:14px;padding:12px 14px;backdrop-filter:blur(8px);box-shadow:0 8px 30px #0008}
+#upd .ut{display:flex;align-items:center;gap:10px}
+#upd .ut b{flex:1;color:var(--acc);font-size:15px}
+#upd .ul{background:none;border:0;color:var(--muted);font-size:13px;padding:4px 0;text-decoration:underline}
+#updNotes{color:var(--text);font-size:14px;line-height:1.5;margin-top:8px;white-space:pre-line;max-height:40vh;overflow:auto}
+#upd .ub{display:flex;gap:8px;margin-top:10px}
+#upd .ub button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--raised);color:var(--text);font-size:15px}
+#upd .ub .ug{background:var(--acc);color:var(--acc-ink);border:0;font-weight:700}
+#updBusy{position:fixed;inset:0;z-index:60;background:#0b0a09f2;display:grid;place-items:center;text-align:center;padding:30px;font-size:17px;line-height:1.6}
+#wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:15px;text-align:center;padding:20px}
+.ripple{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid var(--acc);pointer-events:none;animation:rip .45s ease-out forwards}
+.ripple.r{border-color:#6cb6ff}
+@keyframes rip{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
+#topbar{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;display:flex;gap:8px;align-items:center;pointer-events:none}
+#topbar>*{pointer-events:auto}
+.pill{background:#1a1917e6;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px;display:flex;align-items:center;gap:7px;backdrop-filter:blur(6px)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.dot.ok{background:var(--run)}
+#zoomPill{display:none} #zoomPill.on{display:flex}
+#exitPill{color:#ffb3b5;border-color:#5c2326}
+#monPill{display:none} #monPill.on{display:flex}
+.mi.sel{border-color:var(--acc)}
+.mi .warn{color:#f5a524}
+.spacer{flex:1}
+
+/* alt çubuk */
+#bar{display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);align-items:center}
+.seg{display:flex;background:#11100f;border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;flex:1;min-width:0}
+.seg button{flex:1;border:0;background:transparent;padding:8px 4px;border-radius:9px;font-size:13px;color:var(--muted);flex-direction:column;gap:2px;min-width:0}
+.seg button.on{background:var(--acc);color:var(--acc-ink);font-weight:700}
+.seg button svg{width:18px;height:18px}
+#bar>button{padding:10px;border-radius:12px}
+#bar>button.on{border-color:var(--acc);color:var(--acc)}
+
+/* alt sayfalar */
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:10px 14px calc(14px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .22s ease;z-index:20;max-height:72vh;overflow:auto;box-shadow:0 -20px 50px #000a}
+.sheet.open{transform:none}
+.sheet .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.sheet h3{margin:0 0 12px;font-family:var(--head);letter-spacing:1.5px;font-size:13px;text-transform:uppercase;color:var(--acc);display:flex;align-items:center}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.keys button{padding:12px 4px;font-size:14px}
+.fkeys{display:flex;gap:7px;overflow-x:auto;margin-top:7px;padding-bottom:4px}
+.fkeys button{padding:10px 12px;font-size:13px;flex:none}
+.trow{display:flex;gap:8px}
+.trow input{flex:1;min-width:0}
+.mlist{display:flex;flex-direction:column;gap:8px}
+.mi{display:flex;align-items:center;gap:12px;background:var(--raised);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px 14px}
+.mi.on{border-color:var(--run);background:#16261d}
+.mi .n{flex:1;min-width:0}
+.mi .n b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi .n small{color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+.mi button{min-width:96px}
+.mi.on button{background:var(--run);border-color:var(--run);color:#06140c;font-weight:700}
+.empty{color:var(--muted);text-align:center;padding:20px}
+#scrim{position:fixed;inset:0;background:#0008;opacity:0;pointer-events:none;transition:opacity .2s;z-index:15}
+#scrim.on{opacity:1;pointer-events:auto}
+#toast{position:fixed;left:50%;top:calc(56px + env(safe-area-inset-top));transform:translateX(-50%);background:#2b2926;border:1px solid var(--line);padding:9px 14px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;z-index:30;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div id="updBusy" hidden>URASiN güncelleniyor…<br>Yaklaşık 1 dakika sürer. URASiN'i çıkarma.<br>Bitince bu sayfa kendiliğinden yenilenir.</div>
+<div id="locked" hidden style="position:fixed;inset:0;z-index:60;background:#0b0a09f5;display:grid;place-items:center;text-align:center;padding:30px;line-height:1.6">
+  <div><div style="font-size:46px;margin-bottom:10px">🔒</div><b style="font-size:19px">Bu URASiN doğrulanamadı</b><br><span style="color:var(--muted);font-size:15px">Bu cihaz orijinal URASiN olarak doğrulanamadı; bu yüzden çalışmıyor. Satın aldığın yerle iletişime geç.</span></div>
+</div>
+<div id="login" hidden>
+  <div class="logo"><b>U</b>URASiN</div>
+  <div class="hint">Kurulumda belirlediğin 6 haneli PIN'i gir.</div>
+  <input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="••••••">
+  <button class="primary" id="loginBtn" style="width:220px">Bağlan</button>
+  <div id="loginErr"></div>
+</div>
+
+<div id="app" hidden>
+  <div id="view">
+    <div id="stage"><img id="screen" alt=""><video id="vid" muted playsinline autoplay hidden></video></div>
+    <div id="wait">Görüntü bekleniyor…</div>
+    <div id="upd" hidden>
+      <div class="ut"><b id="updTitle"></b><button class="ul" id="updMore" type="button">Neler yeni?</button></div>
+      <div id="updNotes" hidden></div>
+      <div class="ub"><button id="updLater" type="button">Sonra</button><button class="ug" id="updGo" type="button">Güncelle</button></div>
+    </div>
+    <div id="topbar">
+      <div class="pill"><span class="dot" id="conn"></span><span id="connTxt">Bağlanıyor</span></div>
+      <span class="spacer"></span>
+      <button class="pill" id="monPill"></button>
+      <button class="pill" id="zoomPill">Sığdır</button>
+      <a class="pill" id="setPill" href="/ayarlar" style="color:inherit;text-decoration:none">Ayarlar</a>
+      <button class="pill" id="exitPill" aria-label="Bağlantıyı kes">Çıkış</button>
+    </div>
+  </div>
+  <div id="bar">
+    <div class="seg" id="modes">
+      <button data-m="tap" class="on"><span data-ic="tap"></span>Tıkla</button>
+      <button data-m="drag"><span data-ic="drag"></span>Sürükle</button>
+      <button data-m="scroll"><span data-ic="scroll"></span>Kaydır</button>
+    </div>
+    <button id="kbBtn" aria-label="Klavye"><span data-ic="keyboard"></span></button>
+    <button id="fsBtn" aria-label="Tam ekran"><span data-ic="full"></span></button>
+  </div>
+</div>
+
+<div id="scrim"></div>
+<div class="sheet" id="kbSheet">
+  <div class="grab"></div>
+  <h3>Klavye</h3>
+  <div class="trow">
+    <input id="txt" type="text" placeholder="Yazıp gönder" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="primary" id="txtSend">Gönder</button>
+  </div>
+  <div class="keys" id="keys"></div>
+  <div class="fkeys" id="fkeys"></div>
+</div>
+<div class="sheet" id="monSheet">
+  <div class="grab"></div>
+  <h3>Monitör</h3>
+  <div class="mlist" id="monList"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const ICONS = {
+  tap: '<path d="M9 11V5a2 2 0 0 1 4 0v6M13 10a2 2 0 0 1 4 0v3M17 12a2 2 0 0 1 3 1.7V16a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L5 15a2 2 0 0 1 3-2.5l1 1.5"/>',
+  drag: '<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>',
+  scroll: '<rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v3"/><path d="M12 14v3" opacity=".5"/>',
+  keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+  bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+};
+document.querySelectorAll('[data-ic]').forEach(el => { el.outerHTML = `<svg class="ic" viewBox="0 0 24 24">${ICONS[el.dataset.ic]}</svg>`; });
+
+let tok = localStorage.getItem('urasin.pico.tok') || '';
+let videoUrls = [], videoKey = '', videoIdx = 0;
+let monitors = [], monId = localStorage.getItem('urasin.mon') || '', shownMon = null, lastWarn = 0;
+const curMon = () => monitors.find(m => m.id === monId) || monitors.find(m => m.primary) || monitors[0] || null;
+let toastT;
+function toast(m, ms = 1800) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
+function vibrate(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch {} }
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {headers: {'X-Token': tok}} :
+    {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Token': tok}, body: JSON.stringify(body)});
+  if (r.status === 401) { logout(); throw new Error('giriş gerekli'); }
+  return r.json();
+}
+
+// ------------------------------------------------------------ giriş
+function showLogin(msg) {
+  $('#app').hidden = true; $('#login').hidden = false; $('#loginErr').textContent = msg || '';
+  $('#screen').removeAttribute('src');
+  if (typeof stopRtc === 'function') { rtcMode = false; stopRtc(); }
+  setTimeout(() => $('#pin').focus(), 50);
+}
+function logout(msg) { tok = ''; localStorage.removeItem('urasin.pico.tok'); showLogin(msg || 'Oturum kapandı, PIN\'i tekrar gir.'); }
+// "Çıkış": görüntüyü durdurur, oturumu Pico'da da kapatır ve PIN ekranına döner
+async function exitSession() {
+  const t = tok;
+  closeSheets(); q.length = 0;
+  img.removeAttribute('src');
+  try { await fetch('/api/logout', {method: 'POST', headers: {'X-Token': t}}); } catch {}
+  logout('Bağlantı kesildi. Yeniden bağlanmak için PIN\'i gir.');
+}
+async function login() {
+  const pin = $('#pin').value.trim();
+  if (pin.length !== 6) { $('#loginErr').textContent = 'PIN 6 haneli olmalı'; return; }
+  try {
+    const r = await fetch('/api/login', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({pin})}).then(r => r.json());
+    if (!r.ok) { $('#loginErr').textContent = r.error; $('#pin').select(); return; }
+    tok = r.token; localStorage.setItem('urasin.pico.tok', tok); $('#pin').value = ''; start();
+  } catch { $('#loginErr').textContent = 'URASiN\'e ulaşılamadı'; }
+}
+$('#loginBtn').onclick = login;
+$('#pin').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+$('#pin').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); if (e.target.value.length === 6) login(); });
+
+// ------------------------------------------------------------ görüntü
+const view = $('#view'), stage = $('#stage'), img = $('#screen'), vid = $('#vid');
+// Görüntü iki yoldan gelebilir: <img> (URASiN Görüntü programı) ya da <video> (tarayıcıdan ekran paylaşımı)
+let M = img;
+const mediaW = () => (M === vid ? vid.videoWidth : img.naturalWidth) || 16;
+const mediaH = () => (M === vid ? vid.videoHeight : img.naturalHeight) || 9;
+let base = {x: 0, y: 0}, Z = {s: 1, tx: 0, ty: 0}, natW = 0, natH = 0;
+function layout() {
+  const vw = view.clientWidth, vh = view.clientHeight, iw = mediaW(), ih = mediaH();
+  const k = Math.min(vw / iw, vh / ih);
+  M.style.width = iw * k + 'px'; M.style.height = ih * k + 'px';
+  base = {x: (vw - iw * k) / 2, y: (vh - ih * k) / 2};
+  clampZ(); applyZ();
+}
+function clampZ() {
+  const w = M.offsetWidth * Z.s, hh = M.offsetHeight * Z.s, vw = view.clientWidth, vh = view.clientHeight;
+  let left = base.x + Z.tx, top = base.y + Z.ty;
+  left = w <= vw ? (vw - w) / 2 : Math.min(0, Math.max(vw - w, left));
+  top = hh <= vh ? (vh - hh) / 2 : Math.min(0, Math.max(vh - hh, top));
+  Z.tx = left - base.x; Z.ty = top - base.y;
+}
+function applyZ() {
+  stage.style.transform = `translate(${base.x + Z.tx}px,${base.y + Z.ty}px) scale(${Z.s})`;
+  $('#zoomPill').classList.toggle('on', Z.s > 1.01);
+}
+function resetZoom() { Z = {s: 1, tx: 0, ty: 0}; layout(); }
+$('#zoomPill').onclick = resetZoom;
+$('#exitPill').onclick = exitSession;
+$('#monPill').onclick = () => openSheet('#monSheet');
+addEventListener('resize', () => setTimeout(layout, 50));
+img.addEventListener('load', () => {
+  $('#wait').hidden = true; setConn(true);
+  if (img.naturalWidth !== natW || img.naturalHeight !== natH) { natW = img.naturalWidth; natH = img.naturalHeight; layout(); }
+});
+const NO_SCREEN = 'Ekran görüntüsü yok. Görmek için URASiN\'in takılı olduğu bilgisayarda USB sürücüsündeki “URASiN Görüntü” dosyasını aç ve “Ekranı paylaş”a bas. Tıklama ve klavye yine çalışır.';
+function showWait(t) { $('#wait').hidden = false; $('#wait').textContent = t; }
+img.addEventListener('error', () => {
+  if (rtcMode || !img.getAttribute('src')) return;
+  setConn(false);
+  if (videoUrls.length > 1) videoIdx = (videoIdx + 1) % videoUrls.length;
+  showWait(NO_SCREEN);
+  setTimeout(startStream, 2000);
+});
+function startStream() {
+  if (!tok || rtcMode) return;
+  if (!videoUrls.length) { showWait(NO_SCREEN); return; }
+  const m = curMon();
+  shownMon = m ? m.id : null;
+  img.src = videoUrls[videoIdx] + '/stream.mjpg?k=' + encodeURIComponent(videoKey) + (m ? '&m=' + encodeURIComponent(m.id) : '') + '&_=' + Date.now();
+}
+
+// ------------------------------------------------------------ monitör seçimi
+async function loadMonitors() {
+  if (!videoUrls.length) { monitors = []; renderMonitors(); return; }
+  try {
+    const r = await fetch(videoUrls[videoIdx] + '/monitors?k=' + encodeURIComponent(videoKey)).then(r => r.json());
+    if (JSON.stringify(r.monitors || []) === JSON.stringify(monitors)) return;  // değişmediyse listeyi yeniden çizme
+    monitors = r.monitors || [];
+  } catch { return; }
+  renderMonitors();
+  const m = curMon();
+  if (m && shownMon !== null && m.id !== shownMon) startStream();  // seçili monitör çıkarıldıysa ana monitöre dön
+}
+function renderMonitors() {
+  const m = curMon(), pill = $('#monPill');
+  pill.classList.toggle('on', monitors.length > 1);
+  pill.textContent = m ? m.name + ' ▾' : '';
+  const el = $('#monList'); el.innerHTML = '';
+  for (const x of monitors) {
+    const row = document.createElement('div'); row.className = 'mi' + (m && x.id === m.id ? ' sel' : '');
+    const n = document.createElement('div'); n.className = 'n';
+    const b = document.createElement('b'); b.textContent = x.name + (x.primary ? ' (ana)' : '');
+    const sm = document.createElement('small');
+    sm.textContent = x.w + ' × ' + x.h + (x.clickable ? '' : ' · yalnızca izlenir');
+    if (!x.clickable) sm.className = 'warn';
+    n.append(b, sm);
+    const btn = document.createElement('button'); btn.textContent = m && x.id === m.id ? 'Seçili' : 'Göster';
+    btn.onclick = () => selectMonitor(x.id);
+    row.append(n, btn); el.append(row);
+  }
+  if (monitors.some(x => !x.clickable)) {
+    const note = document.createElement('div'); note.className = 'empty'; note.style.padding = '8px 4px 0'; note.style.fontSize = '13px';
+    note.textContent = 'URASiN yalnızca ana monitöre tıklayabilir. Başka bir monitör için Windows\'ta Ayarlar › Ekran\'dan onu "ana ekran" yap.';
+    el.append(note);
+  }
+}
+function selectMonitor(id) {
+  monId = id; localStorage.setItem('urasin.mon', id);
+  closeSheets(); resetZoom(); renderMonitors(); startStream();
+  const m = curMon();
+  if (m) toast(m.clickable ? m.name + ' gösteriliyor' : m.name + ': yalnızca izlenir, tıklanamaz', 2500);
+}
+function setConn(ok) { $('#conn').className = 'dot' + (ok ? ' ok' : ''); $('#connTxt').textContent = ok ? 'URASiN · görüntü var' : 'URASiN · görüntü yok'; }
+
+// ------------------------------------------------------------ tarayıcıdan ekran paylaşımı (WebRTC)
+// Bilgisayardaki "URASiN Görüntü" sayfası ekranı paylaşıyorsa görüntü ev ağında doğrudan buraya gelir;
+// URASiN yalnızca iki tarafı tanıştırır.
+let rtcMode = false, rtcPc = null, rtcBusy = false, rtcRetry = null;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function useMedia(el) { M = el; img.hidden = el !== img; vid.hidden = el !== vid; natW = natH = 0; resetZoom(); }
+function stopRtc() { clearTimeout(rtcRetry); if (rtcPc) { const pc = rtcPc; rtcPc = null; pc.close(); } vid.srcObject = null; }
+function scheduleRtc(ms) { clearTimeout(rtcRetry); rtcRetry = setTimeout(() => { if (rtcMode && tok) startRtc(); }, ms); }
+function iceDone(pc, ms) {
+  return new Promise(res => {
+    if (pc.iceGatheringState === 'complete') return res();
+    const t = setTimeout(res, ms);
+    pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } });
+  });
+}
+async function startRtc() {
+  if (rtcBusy || !tok) return;
+  rtcBusy = true; stopRtc();
+  const pc = new RTCPeerConnection({iceServers: []}); rtcPc = pc;
+  try {
+    pc.addTransceiver('video', {direction: 'recvonly'});
+    pc.ontrack = e => { vid.srcObject = e.streams && e.streams[0] ? e.streams[0] : new MediaStream([e.track]); vid.play().catch(() => {}); };
+    pc.onconnectionstatechange = () => {
+      if (rtcPc !== pc) return;
+      if (pc.connectionState === 'connected') setConn(true);
+      if (['failed', 'disconnected', 'closed'].includes(pc.connectionState)) { setConn(false); showWait('Bağlantı koptu, yeniden bağlanılıyor…'); scheduleRtc(2000); }
+    };
+    await pc.setLocalDescription(await pc.createOffer());
+    await iceDone(pc, 2000);
+    const r = await api('/api/rtc/view', {sdp: pc.localDescription.sdp});
+    if (!r.ok) throw new Error(r.error || 'istek reddedildi');
+    for (let i = 0; i < 40 && rtcPc === pc; i++) {
+      await sleep(500);
+      const a = await api('/api/rtc/result?id=' + encodeURIComponent(r.id));
+      if (a.sdp) { await pc.setRemoteDescription({type: 'answer', sdp: a.sdp}); return; }
+      if (a.gone) break;
+    }
+    throw new Error('bilgisayar yanıt vermedi');
+  } catch (e) {
+    if (rtcPc === pc && rtcMode) { showWait('Ekrana bağlanılamadı, yeniden deneniyor…'); scheduleRtc(3000); }
+  } finally { rtcBusy = false; }
+}
+vid.addEventListener('loadedmetadata', layout);
+vid.addEventListener('resize', layout);
+vid.addEventListener('playing', () => { $('#wait').hidden = true; setConn(true); layout(); });
+
+function norm(cx, cy) {
+  const r = M.getBoundingClientRect();
+  const x = (cx - r.left) / r.width, y = (cy - r.top) / r.height;
+  if (x < 0 || y < 0 || x > 1 || y > 1) return null;
+  // Görüntüdeki nokta -> Pico'nun fare alanı (seçili monitörün konumuna göre)
+  const mp = (curMon() || {}).map;
+  const fx = mp ? mp.ox + x * mp.sx : x, fy = mp ? mp.oy + y * mp.sy : y;
+  if (fx < -0.0005 || fy < -0.0005 || fx > 1.0005 || fy > 1.0005) {
+    if (Date.now() - lastWarn > 2500) { lastWarn = Date.now(); toast('Bu monitöre tıklanamıyor (ana monitör değil)', 2500); }
+    return null;
+  }
+  return {x: +Math.min(1, Math.max(0, fx)).toFixed(5), y: +Math.min(1, Math.max(0, fy)).toFixed(5)};
+}
+function ripple(cx, cy, right) {
+  const vr = view.getBoundingClientRect();
+  const d = document.createElement('div'); d.className = 'ripple' + (right ? ' r' : '');
+  d.style.left = (cx - vr.left) + 'px'; d.style.top = (cy - vr.top) + 'px';
+  view.append(d); setTimeout(() => d.remove(), 500);
+}
+
+// ------------------------------------------------------------ komut kuyruğu (sıra korunur)
+const q = []; let busy = false;
+function send(cmd) {
+  if (cmd.a === 'move' && q.length && q[q.length - 1].a === 'move') q[q.length - 1] = cmd; else q.push(cmd);
+  pump();
+}
+async function pump() {
+  if (busy) return; busy = true;
+  while (q.length) {
+    const c = q.shift();
+    try { await api('/api/input', c); } catch { if (!tok) { q.length = 0; break; } }
+  }
+  busy = false;
+}
+
+// ------------------------------------------------------------ dokunma
+let mode = 'tap', T = null, P = null, longT = null, scrollAcc = 0, lastMoveAt = 0;
+document.querySelectorAll('#modes button').forEach(b => b.onclick = () => {
+  mode = b.dataset.m; document.querySelectorAll('#modes button').forEach(x => x.classList.toggle('on', x === b));
+  toast({tap: 'Dokun: sol tık · Basılı tut: sağ tık', drag: 'Parmağını kaydırarak sürükle', scroll: 'Yukarı/aşağı kaydırarak tekerlek'}[mode], 2200);
+});
+const dist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+const mid = (a, b) => ({x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2});
+
+view.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (e.touches.length === 1) {
+    const t = e.touches[0];
+    T = {x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, tx0: Z.tx, ty0: Z.ty, moved: false, long: false, drag: false};
+    scrollAcc = 0;
+    clearTimeout(longT);
+    longT = setTimeout(() => {
+      if (!T || T.moved || mode === 'scroll') return;
+      const p = norm(T.x0, T.y0); if (!p) return;
+      T.long = true; vibrate(25); ripple(T.x0, T.y0, true);
+      send({a: 'click', b: 'right', ...p});
+    }, 520);
+  } else if (e.touches.length === 2) {
+    clearTimeout(longT);
+    if (T && T.drag) { const p = norm(T.x, T.y); send({a: 'up', b: 'left', ...(p || {})}); }
+    T = null;
+    const [a, b] = e.touches, m = mid(a, b);
+    P = {d0: dist(a, b), s0: Z.s, m0: m, tx0: Z.tx, ty0: Z.ty};
+  }
+}, {passive: false});
+
+view.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (P && e.touches.length === 2) {
+    const [a, b] = e.touches, m = mid(a, b);
+    const s = Math.min(8, Math.max(1, P.s0 * dist(a, b) / P.d0));
+    const vr = view.getBoundingClientRect();
+    const px = (P.m0.x - vr.left - base.x - P.tx0) / P.s0, py = (P.m0.y - vr.top - base.y - P.ty0) / P.s0;
+    Z.s = s; Z.tx = m.x - vr.left - base.x - px * s; Z.ty = m.y - vr.top - base.y - py * s;
+    clampZ(); applyZ(); return;
+  }
+  if (!T || e.touches.length !== 1) return;
+  const t = e.touches[0]; T.x = t.clientX; T.y = t.clientY;
+  const dx = T.x - T.x0, dy = T.y - T.y0;
+  if (!T.moved && Math.hypot(dx, dy) > 9) { T.moved = true; clearTimeout(longT); }
+  if (!T.moved) return;
+  if (mode === 'tap') {
+    Z.tx = T.tx0 + dx; Z.ty = T.ty0 + dy; clampZ(); applyZ();
+  } else if (mode === 'drag') {
+    if (!T.drag) { const p0 = norm(T.x0, T.y0); if (!p0) return; T.drag = true; vibrate(15); send({a: 'down', b: 'left', ...p0}); }
+    const now = performance.now();
+    if (now - lastMoveAt > 25) { lastMoveAt = now; const p = norm(T.x, T.y); if (p) send({a: 'move', ...p}); }
+  } else if (mode === 'scroll') {
+    const step = 28, total = Math.trunc((dy) / step);
+    if (total !== scrollAcc) { send({a: 'scroll', n: total - scrollAcc, ...(norm(T.x0, T.y0) || {})}); scrollAcc = total; }
+  }
+}, {passive: false});
+
+view.addEventListener('touchend', e => {
+  e.preventDefault();
+  if (P) { if (e.touches.length < 2) P = null; return; }
+  if (!T || e.touches.length) return;
+  clearTimeout(longT);
+  if (T.drag) { const p = norm(T.x, T.y); send({a: 'up', b: 'left', ...(p || {})}); }
+  else if (!T.moved && !T.long) {
+    const p = norm(T.x0, T.y0);
+    if (p) { ripple(T.x0, T.y0); send({a: 'click', b: 'left', ...p}); }
+  }
+  T = null;
+}, {passive: false});
+view.addEventListener('touchcancel', () => { clearTimeout(longT); if (T && T.drag) send({a: 'up', b: 'left'}); T = null; P = null; });
+
+// Bilgisayardan açılırsa fareyle de çalışsın
+view.addEventListener('mousedown', e => {
+  if (e.button !== 0 || e.sourceCapabilities?.firesTouchEvents) return;
+  const p = norm(e.clientX, e.clientY); if (!p) return;
+  ripple(e.clientX, e.clientY); send({a: 'click', b: 'left', ...p});
+});
+view.addEventListener('contextmenu', e => {
+  e.preventDefault(); const p = norm(e.clientX, e.clientY); if (!p) return;
+  ripple(e.clientX, e.clientY, true); send({a: 'click', b: 'right', ...p});
+});
+
+// ------------------------------------------------------------ alt sayfalar
+function openSheet(id) {
+  const was = $(id).classList.contains('open');
+  closeSheets(); if (was) return;
+  $(id).classList.add('open'); $('#scrim').classList.add('on');
+  $('#kbBtn').classList.toggle('on', id === '#kbSheet');
+}
+function closeSheets() {
+  document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open'));
+  $('#scrim').classList.remove('on'); $('#kbBtn').classList.remove('on');
+  document.activeElement?.blur?.();
+}
+$('#scrim').onclick = closeSheets;
+$('#kbBtn').onclick = () => openSheet('#kbSheet');
+$('#fsBtn').onclick = () => {
+  const d = document;
+  if (d.fullscreenElement) d.exitFullscreen?.(); else d.documentElement.requestFullscreen?.().catch(() => toast('Tam ekran bu tarayıcıda desteklenmiyor'));
+};
+
+const KEYS = [['Esc', 'ESC'], ['Tab', 'TAB'], ['⌫', 'BACKSPACE'], ['Enter', 'ENTER'],
+  ['Win', 'WIN'], ['Alt+Tab', 'ALT+TAB'], ['↑', 'UP'], ['Del', 'DELETE'],
+  ['Ctrl+C', 'CTRL+C'], ['←', 'LEFT'], ['↓', 'DOWN'], ['→', 'RIGHT'],
+  ['Ctrl+V', 'CTRL+V'], ['Ctrl+Z', 'CTRL+Z'], ['Ctrl+A', 'CTRL+A'], ['Boşluk', 'SPACE']];
+for (const [l, k] of KEYS) {
+  const b = document.createElement('button'); b.textContent = l;
+  b.onclick = () => { vibrate(10); send({a: 'key', keys: k}); };
+  $('#keys').append(b);
+}
+for (let i = 1; i <= 12; i++) {
+  const b = document.createElement('button'); b.textContent = 'F' + i;
+  b.onclick = () => { vibrate(10); send({a: 'key', keys: 'F' + i}); };
+  $('#fkeys').append(b);
+}
+function sendText() {
+  const v = $('#txt').value; if (!v) return;
+  send({a: 'text', text: v}); $('#txt').value = ''; toast('Gönderildi');
+}
+$('#txtSend').onclick = sendText;
+$('#txt').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendText(); } });
+
+// ------------------------------------------------------------ Pico bilgisi
+// Not: uzak modül açıkken makrolar Pico'da devre dışıdır; bu sayfada makro düğmesi yoktur.
+let info = {};
+async function refreshInfo() {
+  try {
+    info = await api('/api/info');
+    if (info.kilitli) { $('#locked').hidden = false; rtcMode = false; if (typeof stopRtc === 'function') stopRtc(); img.removeAttribute('src'); return; }
+    $('#locked').hidden = true;
+    handleUpdate(info);
+    if (info.screen_rtc) {          // bilgisayarda tarayıcıdan ekran paylaşımı açık: onu kullan
+      if (!rtcMode) {
+        rtcMode = true; img.removeAttribute('src'); monitors = []; renderMonitors();
+        useMedia(vid); showWait('Ekrana bağlanılıyor…'); startRtc();
+      }
+      return;
+    }
+    if (rtcMode) { rtcMode = false; stopRtc(); useMedia(img); setConn(false); videoUrls = []; videoKey = ''; startStream(); }
+    const urls = info.video_urls || [];
+    if (urls.join() !== videoUrls.join() || info.video_key !== videoKey) {
+      videoUrls = urls; videoKey = info.video_key || ''; videoIdx = 0;
+      await loadMonitors(); startStream();
+    } else loadMonitors();
+  } catch {}
+}
+
+// ------------------------------------------------------------ güncelleme
+// URASiN yeni sürümü kendisi bulur; müşteri "Güncelle"ye basmadıkça hiçbir şey değişmez.
+let updShownFor = '', updBusy = false, updResultShown = false;
+function handleUpdate(i) {
+  const u = i.guncelleme, r = i.guncelleme_sonuc;
+  if (r && !updResultShown) {
+    updResultShown = true;
+    toast(r.ok ? 'URASiN ' + r.surum + ' sürümüne güncellendi ✓' : 'Güncelleme yapılamadı: ' + (r.hata || 'bilinmeyen hata'), 6000);
+    api('/api/update/seen', {}).catch(() => {});
+  }
+  const show = !!u && !updBusy && localStorage.getItem('urasin.updLater') !== u.surum;
+  $('#upd').hidden = !show;
+  if (show && updShownFor !== u.surum) {
+    updShownFor = u.surum;
+    $('#updTitle').textContent = 'Yeni sürüm hazır: ' + u.surum;
+    $('#updNotes').textContent = u.notlar || 'Sürüm notu yok.';
+  }
+}
+$('#updMore').onclick = () => { $('#updNotes').hidden = !$('#updNotes').hidden; };
+$('#updLater').onclick = () => { localStorage.setItem('urasin.updLater', updShownFor); $('#upd').hidden = true; };
+$('#updGo').onclick = async () => {
+  if (!confirm('URASiN güncellenecek. Yaklaşık 1 dakika sürer; bu sırada telefondan kontrol kapanır. Devam edilsin mi?')) return;
+  try {
+    const r = await api('/api/update/apply', {});
+    if (!r.ok) { toast(r.error || 'Güncelleme başlatılamadı', 3000); return; }
+    updBusy = true; $('#upd').hidden = true; $('#updBusy').hidden = false;
+    rtcMode = false; stopRtc(); img.removeAttribute('src');
+    await sleep(15000);
+    for (let n = 0; n < 60; n++) {       // URASiN yeniden açılınca giriş ekranına dön
+      try { const x = await fetch('/api/info', {headers: {'X-Token': tok}}); if (x.status === 401 || x.ok) { location.reload(); return; } } catch {}
+      await sleep(3000);
+    }
+    $('#updBusy').textContent = 'URASiN henüz hazır değil. Birkaç dakika sonra sayfayı yenile.';
+  } catch { toast('URASiN\'e ulaşılamadı'); }
+};
+
+// ------------------------------------------------------------ başlat
+function start() {
+  $('#login').hidden = true; $('#app').hidden = false; $('#wait').hidden = false; $('#wait').textContent = 'Görüntü bekleniyor…';
+  setTimeout(layout, 30); refreshInfo();
+}
+setInterval(() => { if (tok && !$('#app').hidden) refreshInfo(); }, 1500);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !tok) return;
+  if (rtcMode) { if (!rtcPc || rtcPc.connectionState !== 'connected') startRtc(); } else startStream();
+  refreshInfo();
+});
+if (tok) start(); else showLogin();
+</script>
+</body>
+</html>
