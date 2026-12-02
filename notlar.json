@@ -1,5 +1,11 @@
 [
  {
+  "surum": "1.0.7",
+  "tarih": "2026-12-02",
+  "notlar": "Telefonda kısa iki dokunuş çift tık, üç dokunuş sağ tık yapar.",
+  "makro": ""
+ },
+ {
   "surum": "1.0.6",
   "tarih": "2026-12-02",
   "notlar": "URASiN'in ilk sürümü. Telefonla kurulum, uzaktan kontrol, ekran görüntüsü ve hazır makro profilleri.",

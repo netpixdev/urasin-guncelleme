@@ -409,30 +409,49 @@ async function pump() {
 let mode = 'tap', T = null, P = null, longT = null, scrollAcc = 0, lastMoveAt = 0;
 document.querySelectorAll('#modes button').forEach(b => b.onclick = () => {
   mode = b.dataset.m; document.querySelectorAll('#modes button').forEach(x => x.classList.toggle('on', x === b));
-  toast({tap: 'Dokun: sol tık · Basılı tut: sağ tık', drag: 'Parmağını kaydırarak sürükle', scroll: 'Yukarı/aşağı kaydırarak tekerlek'}[mode], 2200);
+  toast({tap: 'Dokun: tık · İki dokun: çift tık · Üç dokun ya da basılı tut: sağ tık', drag: 'Parmağını kaydırarak sürükle', scroll: 'Yukarı/aşağı kaydırarak tekerlek'}[mode], 2200);
 });
 const dist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
 const mid = (a, b) => ({x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2});
 
 // Görüntünün üstündeki düğmeler (güncelleme bandı, üst çubuk) fare kontrolüne dahil değil: dokunuş onların
 // kendi tıklamasına kalsın, bilgisayara tık olarak gitmesin.
+// Çoklu dokunuş: kısa iki dokunuş = çift tık, üç dokunuş = sağ tık. Tek dokunuş, ardından ikinci dokunuş
+// gelmediği anlaşılınca (MULTI_MS) tık olarak gider. Dokunuşlar aynı noktaya yakın olmalı (MULTI_PX).
+const MULTI_MS = 260, MULTI_PX = 40;
+let tapSeq = null;
+function flushTaps() {
+  if (!tapSeq) return;
+  const s = tapSeq; tapSeq = null; clearTimeout(s.timer);
+  if (s.n >= 3) send({a: 'click', b: 'right', ...s.p});
+  else send({a: 'click', b: 'left', n: s.n, ...s.p});
+}
+function queueTap(x, y) {
+  const p = norm(x, y); if (!p) return;
+  if (tapSeq && Math.hypot(x - tapSeq.x, y - tapSeq.y) <= MULTI_PX) { tapSeq.n++; clearTimeout(tapSeq.timer); }
+  else { flushTaps(); tapSeq = {n: 1, p, x, y}; }
+  ripple(x, y, tapSeq.n >= 3);
+  if (tapSeq.n >= 3) { vibrate(25); flushTaps(); return; }
+  tapSeq.timer = setTimeout(flushTaps, MULTI_MS);
+}
 const onUi = e => !!(e.target && e.target.closest && e.target.closest('#upd, #topbar > *, button, a, input, select, textarea, label'));
 view.addEventListener('touchstart', e => {
   if (onUi(e)) return;
   e.preventDefault();
   if (e.touches.length === 1) {
     const t = e.touches[0];
+    if (tapSeq && Math.hypot(t.clientX - tapSeq.x, t.clientY - tapSeq.y) > MULTI_PX) flushTaps();
     T = {x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, tx0: Z.tx, ty0: Z.ty, moved: false, long: false, drag: false};
     scrollAcc = 0;
     clearTimeout(longT);
     longT = setTimeout(() => {
       if (!T || T.moved || mode === 'scroll') return;
       const p = norm(T.x0, T.y0); if (!p) return;
-      T.long = true; vibrate(25); ripple(T.x0, T.y0, true);
+      flushTaps(); T.long = true; vibrate(25); ripple(T.x0, T.y0, true);
       send({a: 'click', b: 'right', ...p});
     }, 520);
   } else if (e.touches.length === 2) {
-    clearTimeout(longT);
+    clearTimeout(longT); flushTaps();
     if (T && T.drag) { const p = norm(T.x, T.y); send({a: 'up', b: 'left', ...(p || {})}); }
     T = null;
     const [a, b] = e.touches, m = mid(a, b);
@@ -454,7 +473,7 @@ view.addEventListener('touchmove', e => {
   if (!T || e.touches.length !== 1) return;
   const t = e.touches[0]; T.x = t.clientX; T.y = t.clientY;
   const dx = T.x - T.x0, dy = T.y - T.y0;
-  if (!T.moved && Math.hypot(dx, dy) > 9) { T.moved = true; clearTimeout(longT); }
+  if (!T.moved && Math.hypot(dx, dy) > 9) { T.moved = true; clearTimeout(longT); flushTaps(); }
   if (!T.moved) return;
   if (mode === 'tap') {
     Z.tx = T.tx0 + dx; Z.ty = T.ty0 + dy; clampZ(); applyZ();
@@ -477,7 +496,7 @@ view.addEventListener('touchend', e => {
   if (T.drag) { const p = norm(T.x, T.y); send({a: 'up', b: 'left', ...(p || {})}); }
   else if (!T.moved && !T.long) {
     const p = norm(T.x0, T.y0);
-    if (p) { ripple(T.x0, T.y0); send({a: 'click', b: 'left', ...p}); }
+    if (p) queueTap(T.x0, T.y0);
   }
   T = null;
 }, {passive: false});
